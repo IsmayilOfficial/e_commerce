@@ -1,6 +1,6 @@
 import React from 'react';
-import {AppBar, ToolBar, IconButton, Badge, MenuItem,Menu ,Typography, Toolbar} from '@material-ui/core';
-import {ShopingCart, ShoppingCart} from '@material-ui/icons';
+import { AppBar, IconButton, Badge, Typography, Toolbar } from '@material-ui/core';
+import { ShoppingCart } from '@material-ui/icons';
 import logo from '../../assets/commerce.png'
 import useStyles from './styles'
 import {Link,useLocation} from 'react-router-dom';
@@ -24,7 +24,7 @@ const Navbar = ( {totalItems}) => {
                     <div className={classes.button}>
 
                         <IconButton component= {Link} to="/cart" aria-label="Show cart items" color = "inherit">
-                            <Badge badgeContent={totalItems} color = "secondary">
+                            <Badge overlap="rectangular" badgeContent={totalItems} color="secondary">
                                 <ShoppingCart/>
 
                             </Badge>

@@ -164,6 +164,88 @@ const createMockCommerce = () => {
   };
 };
 
-export const commerce = checPublicKey
-  ? new Commerce(checPublicKey, true)
-  : createMockCommerce();
+const mockCommerce = createMockCommerce();
+
+let liveCommerce = null;
+if (checPublicKey) {
+  try {
+    liveCommerce = new Commerce(checPublicKey, true);
+  } catch (err) {
+    console.warn('[AI Studio] Failed to initialize Commerce.js client — using mock fallback', err);
+  }
+}
+
+let useMock = !liveCommerce;
+
+const withFallback = (liveFn, mockFn) => async (...args) => {
+  if (useMock || !liveCommerce) {
+    return mockFn(...args);
+  }
+  try {
+    return await liveFn(...args);
+  } catch (err) {
+    console.warn('[AI Studio] Commerce.js API unreachable — switching to in-memory mock store', err);
+    useMock = true;
+    return mockFn(...args);
+  }
+};
+
+export const commerce = {
+  products: {
+    list: withFallback(
+      (...args) => liveCommerce.products.list(...args),
+      (...args) => mockCommerce.products.list(...args)
+    ),
+  },
+  cart: {
+    retrieve: withFallback(
+      (...args) => liveCommerce.cart.retrieve(...args),
+      (...args) => mockCommerce.cart.retrieve(...args)
+    ),
+    add: withFallback(
+      (...args) => liveCommerce.cart.add(...args),
+      (...args) => mockCommerce.cart.add(...args)
+    ),
+    update: withFallback(
+      (...args) => liveCommerce.cart.update(...args),
+      (...args) => mockCommerce.cart.update(...args)
+    ),
+    remove: withFallback(
+      (...args) => liveCommerce.cart.remove(...args),
+      (...args) => mockCommerce.cart.remove(...args)
+    ),
+    empty: withFallback(
+      (...args) => liveCommerce.cart.empty(...args),
+      (...args) => mockCommerce.cart.empty(...args)
+    ),
+    refresh: withFallback(
+      (...args) => liveCommerce.cart.refresh(...args),
+      (...args) => mockCommerce.cart.refresh(...args)
+    ),
+  },
+  checkout: {
+    generateToken: withFallback(
+      (...args) => liveCommerce.checkout.generateToken(...args),
+      (...args) => mockCommerce.checkout.generateToken(...args)
+    ),
+    getShippingOptions: withFallback(
+      (...args) => liveCommerce.checkout.getShippingOptions(...args),
+      (...args) => mockCommerce.checkout.getShippingOptions(...args)
+    ),
+    capture: withFallback(
+      (...args) => liveCommerce.checkout.capture(...args),
+      (...args) => mockCommerce.checkout.capture(...args)
+    ),
+  },
+  services: {
+    localeListShippingCountries: withFallback(
+      (...args) => liveCommerce.services.localeListShippingCountries(...args),
+      (...args) => mockCommerce.services.localeListShippingCountries(...args)
+    ),
+    localeListSubdivisions: withFallback(
+      (...args) => liveCommerce.services.localeListSubdivisions(...args),
+      (...args) => mockCommerce.services.localeListSubdivisions(...args)
+    ),
+  },
+};
+
