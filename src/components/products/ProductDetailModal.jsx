@@ -17,6 +17,7 @@ import {
 } from '../../lib/reviewStorage';
 import { getProductPriceHistory } from '../../lib/priceHistory';
 import ProductPriceChart from './ProductPriceChart';
+import RecentlyViewedSection from './RecentlyViewedSection';
 import useStyles from './productDetailStyles';
 
 const stripHtml = (html) => (html ? html.replace(/<[^>]+>/g, '').trim() : '');
@@ -65,6 +66,8 @@ const ProductDetailModal = ({
   onAddToCart,
   isSaved = false,
   onToggleWishlist,
+  recentlyViewedProducts = [],
+  onClearRecentlyViewed,
 }) => {
   const classes = useStyles();
   const scrollContainerRef = useRef(null);
@@ -513,6 +516,13 @@ const ProductDetailModal = ({
             </div>
           </section>
         )}
+
+        <RecentlyViewedSection
+          products={recentlyViewedProducts.filter((item) => item.id !== product.id)}
+          onSelectProduct={onSelectProduct}
+          onClearHistory={onClearRecentlyViewed}
+          variant="modal"
+        />
       </div>
     </Dialog>
   );

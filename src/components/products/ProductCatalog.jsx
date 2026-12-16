@@ -11,12 +11,21 @@ import {
   Typography,
   CircularProgress,
 } from '@material-ui/core';
-import { Search, Close, ShowChart } from '@material-ui/icons';
+import { Search, Close, ShowChart, CompareArrows } from '@material-ui/icons';
 
 import Product from './Product/Product';
 import ProductDetailModal from './ProductDetailModal';
+import ProductCompareModal from './ProductCompareModal';
 import CatalogTrendsPanel from './CatalogTrendsPanel';
+import RecentlyViewedSection from './RecentlyViewedSection';
+import {
+  loadRecentlyViewed,
+  recordRecentlyViewed,
+  clearRecentlyViewed,
+} from '../../lib/recentlyViewedStorage';
 import useStyles from './styles';
+
+const MAX_COMPARE_ITEMS = 4;
 
 const PRICE_RANGES = [
   { id: 'all', label: 'All prices' },
@@ -68,6 +77,9 @@ const ProductCatalog = ({
   const [inStockOnly, setInStockOnly] = useState(false);
   const [showPriceTrends, setShowPriceTrends] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [compareIds, setCompareIds] = useState([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [recentlyViewedEntries, setRecentlyViewedEntries] = useState(() => loadRecentlyViewed());
 
   const categories = useMemo(() => {
     const categoryMap = new Map();
@@ -149,10 +161,63 @@ const ProductCatalog = ({
     setInStockOnly(false);
   };
 
+  const compareProducts = useMemo(
+    () =>
+      compareIds
+        .map((id) => products.find((p) => p.id === id))
+        .filter(Boolean),
+    [compareIds, products]
+  );
+
+  const handleToggleCompare = (product) => {
+    if (!product || !product.id) return;
+    setCompareIds((prev) => {
+      if (prev.includes(product.id)) {
+        return prev.filter((id) => id !== product.id);
+      }
+      if (prev.length >= MAX_COMPARE_ITEMS) {
+        return prev;
+      }
+      return [...prev, product.id];
+    });
+  };
+
+  const handleRemoveFromCompare = (productId) => {
+    setCompareIds((prev) => prev.filter((id) => id !== productId));
+  };
+
+  const handleClearCompare = () => {
+    setCompareIds([]);
+    setCompareOpen(false);
+  };
+
+  const recentlyViewedProducts = useMemo(
+    () =>
+      recentlyViewedEntries
+        .map((entry) => products.find((p) => p.id === entry.id))
+        .filter(Boolean),
+    [recentlyViewedEntries, products]
+  );
+
+  const handleSelectProduct = (product) => {
+    setSelectedProduct(product);
+    if (product && product.id) {
+      setRecentlyViewedEntries(recordRecentlyViewed(product));
+    }
+  };
+
+  const handleClearRecentlyViewed = () => {
+    setRecentlyViewedEntries(clearRecentlyViewed());
+  };
+
   return (
     <main className={classes.content}>
       <div className={classes.toolbar} />
-      <div className={classes.container}>
+      <div
+        className={`${classes.container} ${
+          compareProducts.length > 0 ? classes.containerWithTray : ''
+        }`}
+      >
         <section className={classes.headerSection} aria-label="Catalog overview">
           <div>
             <h1 className={classes.heading}>Product Catalog</h1>
@@ -270,6 +335,17 @@ const ProductCatalog = ({
                 <span>Price Trends</span>
               </button>
 
+              {compareProducts.length >= 2 && (
+                <button
+                  type="button"
+                  onClick={() => setCompareOpen(true)}
+                  className={classes.compareToolbarBtn}
+                >
+                  <CompareArrows style={{ fontSize: 16 }} />
+                  <span>Compare ({compareProducts.length})</span>
+                </button>
+              )}
+
               {hasActiveFilters && (
                 <Button
                   type="button"
@@ -330,34 +406,106 @@ const ProductCatalog = ({
             {showPriceTrends && (
               <CatalogTrendsPanel
                 products={filteredProducts}
-                onSelectProduct={setSelectedProduct}
+                onSelectProduct={handleSelectProduct}
               />
             )}
             <Grid container spacing={4}>
-            {filteredProducts.map((product) => (
-              <Grid item key={product.id} xs={12} sm={6} md={4}>
-                <Product
-                  product={product}
-                  onAddToCart={onAddToCart}
-                  onSelectProduct={setSelectedProduct}
-                  isSaved={wishlistIds.includes(product.id)}
-                  onToggleWishlist={onToggleWishlist}
-                />
-              </Grid>
-            ))}
-          </Grid>
+              {filteredProducts.map((product) => (
+                <Grid item key={product.id} xs={12} sm={6} md={4}>
+                  <Product
+                    product={product}
+                    onAddToCart={onAddToCart}
+                    onSelectProduct={handleSelectProduct}
+                    isSaved={wishlistIds.includes(product.id)}
+                    onToggleWishlist={onToggleWishlist}
+                    isCompared={compareIds.includes(product.id)}
+                    compareDisabled={compareIds.length >= MAX_COMPARE_ITEMS}
+                    onToggleCompare={handleToggleCompare}
+                  />
+                </Grid>
+              ))}
+            </Grid>
           </>
         )}
+
+        {!loading && !error && (
+          <RecentlyViewedSection
+            products={recentlyViewedProducts}
+            onSelectProduct={handleSelectProduct}
+            onClearHistory={handleClearRecentlyViewed}
+            variant="catalog"
+          />
+        )}
       </div>
+
+      {compareProducts.length > 0 && (
+        <aside className={classes.compareTray} aria-label="Product comparison tray">
+          <div className={classes.compareTrayLeft}>
+            <div className={classes.compareTrayCount}>
+              {compareProducts.length}/{MAX_COMPARE_ITEMS} selected
+            </div>
+            <div className={classes.compareChipsRow}>
+              {compareProducts.map((item) => (
+                <div key={item.id} className={classes.compareChip}>
+                  <span className={classes.compareChipName}>{item.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveFromCompare(item.id)}
+                    className={classes.compareChipRemove}
+                    aria-label={`Remove ${item.name} from comparison`}
+                  >
+                    <Close style={{ fontSize: 14 }} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={classes.compareTrayActions}>
+            <Button
+              type="button"
+              onClick={handleClearCompare}
+              className={classes.compareClearBtn}
+            >
+              Clear
+            </Button>
+            <Button
+              type="button"
+              variant="contained"
+              disabled={compareProducts.length < 2}
+              onClick={() => setCompareOpen(true)}
+              className={classes.compareNowBtn}
+            >
+              {compareProducts.length < 2
+                ? 'Select 1 more'
+                : `Compare (${compareProducts.length})`}
+            </Button>
+          </div>
+        </aside>
+      )}
 
       <ProductDetailModal
         product={selectedProduct}
         allProducts={products}
         open={Boolean(selectedProduct)}
         onClose={() => setSelectedProduct(null)}
-        onSelectProduct={setSelectedProduct}
+        onSelectProduct={handleSelectProduct}
         onAddToCart={onAddToCart}
         isSaved={Boolean(selectedProduct && wishlistIds.includes(selectedProduct.id))}
+        onToggleWishlist={onToggleWishlist}
+        recentlyViewedProducts={recentlyViewedProducts}
+        onClearRecentlyViewed={handleClearRecentlyViewed}
+      />
+
+      <ProductCompareModal
+        products={compareProducts}
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        onRemoveProduct={handleRemoveFromCompare}
+        onClearAll={handleClearCompare}
+        onAddToCart={onAddToCart}
+        onInspectProduct={handleSelectProduct}
+        wishlistIds={wishlistIds}
         onToggleWishlist={onToggleWishlist}
       />
     </main>

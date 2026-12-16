@@ -1,6 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Card, CardContent, CardActions, Typography, Button, IconButton } from '@material-ui/core';
-import { AddShoppingCart, Check, Favorite, FavoriteBorder } from '@material-ui/icons';
+import {
+  AddShoppingCart,
+  Check,
+  Favorite,
+  FavoriteBorder,
+  CompareArrows,
+} from '@material-ui/icons';
 
 import useStyles from './styles';
 
@@ -12,6 +18,9 @@ const Product = ({
   onSelectProduct,
   isSaved = false,
   onToggleWishlist,
+  isCompared = false,
+  compareDisabled = false,
+  onToggleCompare,
 }) => {
   const classes = useStyles();
   const timerRef = useRef(null);
@@ -72,6 +81,13 @@ const Product = ({
     event.stopPropagation();
     if (onToggleWishlist) {
       onToggleWishlist(product);
+    }
+  };
+
+  const handleToggleCompareClick = (event) => {
+    event.stopPropagation();
+    if (onToggleCompare) {
+      onToggleCompare(product);
     }
   };
 
@@ -151,8 +167,35 @@ const Product = ({
           startIcon={justAdded ? <Check fontSize="small" /> : <AddShoppingCart fontSize="small" />}
           aria-label={`Add ${product.name} to cart`}
         >
-          {isOutOfStock ? 'Out of stock' : justAdded ? 'Added to cart' : 'Add to Cart'}
+          {isOutOfStock ? 'Out of stock' : justAdded ? 'Added' : 'Add to Cart'}
         </Button>
+
+        {onToggleCompare && (
+          <Button
+            type="button"
+            variant="outlined"
+            disabled={!isCompared && compareDisabled}
+            onClick={handleToggleCompareClick}
+            className={`${classes.compareButton} ${
+              isCompared ? classes.compareButtonActive : ''
+            }`}
+            startIcon={
+              isCompared ? (
+                <Check style={{ fontSize: 16 }} />
+              ) : (
+                <CompareArrows style={{ fontSize: 16 }} />
+              )
+            }
+            aria-pressed={isCompared}
+            aria-label={
+              isCompared
+                ? `Remove ${product.name} from comparison`
+                : `Select ${product.name} to compare`
+            }
+          >
+            {isCompared ? 'Comparing' : 'Compare'}
+          </Button>
+        )}
       </CardActions>
     </Card>
   );
