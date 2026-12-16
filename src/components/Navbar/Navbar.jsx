@@ -1,42 +1,91 @@
 import React from 'react';
 import { AppBar, IconButton, Badge, Typography, Toolbar } from '@material-ui/core';
-import { ShoppingCart } from '@material-ui/icons';
-import logo from '../../assets/commerce.png'
-import useStyles from './styles'
-import {Link,useLocation} from 'react-router-dom';
+import {
+  ShoppingCart,
+  FavoriteBorder,
+  WbSunnyOutlined,
+  NightsStayOutlined,
+} from '@material-ui/icons';
+import { Link } from 'react-router-dom';
 
-const Navbar = ( {totalItems}) => {
-    const classes = useStyles();
-    const location = useLocation();
+import logo from '../../assets/commerce.png';
+import useStyles from './styles';
 
+const Navbar = ({
+  totalItems,
+  wishlistCount = 0,
+  onOpenCart,
+  onOpenWishlist,
+  themeMode = 'light',
+  onToggleTheme,
+}) => {
+  const classes = useStyles();
+  const isDark = themeMode === 'dark';
 
-    return (
-        <>
-            <AppBar position = "fixed" className = {classes.appBar} color ="inherit">
-                <Toolbar>
-                    <Typography component= {Link} to="/" variant="h6" className= {classes.title} color = "inherit">
-                        <img src = {logo} alt ="Commerce.js" height="25px" className ={classes.image} />
-                        Baku Trade
+  return (
+    <AppBar position="fixed" className={classes.appBar} color="inherit">
+      <Toolbar className={classes.toolbar}>
+        <Typography component={Link} to="/" variant="h6" className={classes.title} color="inherit">
+          <img src={logo} alt="Baku Trade" className={classes.image} />
+          Baku Trade
+        </Typography>
 
-                    </Typography>
-                    <div className={classes.grow}/>
-                    {location.pathname=== '/' &&(
-                    <div className={classes.button}>
+        <nav className={classes.navLinks} aria-label="Primary navigation">
+          <Link to="/" className={classes.navLink}>
+            Catalog
+          </Link>
+          <Link to="/orders" className={classes.navLink}>
+            Orders
+          </Link>
+          <button type="button" onClick={onOpenWishlist} className={classes.navLink}>
+            Saved
+          </button>
+          <button type="button" onClick={onOpenCart} className={classes.navLink}>
+            Cart
+          </button>
+        </nav>
 
-                        <IconButton component= {Link} to="/cart" aria-label="Show cart items" color = "inherit">
-                            <Badge overlap="rectangular" badgeContent={totalItems} color="secondary">
-                                <ShoppingCart/>
+        <div className={classes.actionsGroup}>
+          {onToggleTheme && (
+            <IconButton
+              type="button"
+              onClick={onToggleTheme}
+              className={classes.iconButton}
+              aria-pressed={isDark}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {isDark ? (
+                <WbSunnyOutlined className={classes.themeIcon} />
+              ) : (
+                <NightsStayOutlined className={classes.themeIcon} />
+              )}
+            </IconButton>
+          )}
 
-                            </Badge>
+          <IconButton
+            onClick={onOpenWishlist}
+            aria-label="Open saved items"
+            className={classes.iconButton}
+          >
+            <Badge overlap="rectangular" badgeContent={wishlistCount} color="primary">
+              <FavoriteBorder />
+            </Badge>
+          </IconButton>
 
-                        </IconButton>
-
-                    </div>)}
-                </Toolbar>
-
-            </AppBar>
-        </>
-    )
-}
+          <IconButton
+            onClick={onOpenCart}
+            aria-label="Open shopping cart"
+            className={classes.iconButton}
+          >
+            <Badge overlap="rectangular" badgeContent={totalItems || 0} color="secondary">
+              <ShoppingCart />
+            </Badge>
+          </IconButton>
+        </div>
+      </Toolbar>
+    </AppBar>
+  );
+};
 
 export default Navbar;

@@ -1,68 +1,82 @@
-import { makeStyles, alpha } from '@material-ui/core/styles';
-
-const drawerWidth = 0;
+import { makeStyles } from '@material-ui/core/styles';
 
 export default makeStyles((theme) => ({
   appBar: {
     boxShadow: 'none',
-    borderBottom: '1px solid rgba(0, 0, 0, 0.12)',
-    [theme.breakpoints.up('sm')]: {
-      width: `calc(100% - ${drawerWidth}px)`,
-      marginLeft: drawerWidth,
-    },
+    backgroundColor: theme.custom.colors.surface,
+    borderBottom: `1px solid ${theme.custom.colors.hairline}`,
+    transition: theme.custom.transition,
+  },
+  toolbar: {
+    width: '100%',
+    maxWidth: 1248,
+    margin: '0 auto',
+    minHeight: 64,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 24,
   },
   title: {
-    flexGrow: 1,
     alignItems: 'center',
     display: 'flex',
     textDecoration: 'none',
+    fontWeight: 700,
+    fontSize: 18,
+    letterSpacing: '-0.02em',
+    color: theme.custom.colors.ink,
+    whiteSpace: 'nowrap',
+    flexShrink: 0,
+    transition: theme.custom.transition,
   },
   image: {
-    marginRight: '10px',
+    marginRight: 10,
+    height: 24,
+    width: 'auto',
   },
-  menuButton: {
-    marginRight: theme.spacing(2),
-    [theme.breakpoints.up('sm')]: {
-      display: 'none',
-    },
-  },
-  grow: {
-    flexGrow: 1,
-  },
-  search: {
-    position: 'relative',
-    borderRadius: theme.shape.borderRadius,
-    backgroundColor: alpha(theme.palette.common.white, 0.15),
-    '&:hover': {
-      backgroundColor: alpha(theme.palette.common.white, 0.25),
-    },
-    marginRight: theme.spacing(2),
-    marginLeft: 0,
-    width: '100%',
-    [theme.breakpoints.up('sm')]: {
-      width: 'auto',
-    },
-  },
-  searchIcon: {
-    padding: theme.spacing(0, 2),
-    height: '100%',
-    position: 'absolute',
-    pointerEvents: 'none',
+  navLinks: {
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 24,
   },
-  inputRoot: {
-    color: 'inherit',
-  },
-  inputInput: {
-    padding: theme.spacing(1, 1, 1, 0),
-    // vertical padding + font size from searchIcon
-    paddingLeft: `calc(1em + ${theme.spacing(4)}px)`,
-    transition: theme.transitions.create('width'),
-    width: '100%',
-    [theme.breakpoints.up('md')]: {
-      width: '20ch',
+  navLink: {
+    color: theme.custom.colors.inkSecondary,
+    textDecoration: 'none',
+    fontSize: 14,
+    fontWeight: 500,
+    whiteSpace: 'nowrap',
+    flexShrink: 0,
+    background: 'none',
+    border: 'none',
+    padding: 0,
+    cursor: 'pointer',
+    fontFamily: 'inherit',
+    transition: theme.custom.transition,
+    '&:hover': {
+      color: theme.custom.colors.ink,
+      textDecoration: 'underline',
+      textUnderlineOffset: '4px',
     },
+    '&:focus-visible': {
+      outline: `2px solid ${theme.custom.colors.ink}`,
+      outlineOffset: 4,
+      borderRadius: 4,
+    },
+  },
+  actionsGroup: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 4,
+    flexShrink: 0,
+  },
+  iconButton: {
+    color: theme.custom.colors.ink,
+    transition: theme.custom.transition,
+    '&:hover': {
+      backgroundColor: theme.custom.colors.subtle,
+    },
+  },
+  themeIcon: {
+    transition: 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1)',
   },
 }));

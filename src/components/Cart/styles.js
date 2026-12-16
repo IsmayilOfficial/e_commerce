@@ -19,6 +19,12 @@ export default makeStyles((theme) => ({
   },
   link: {
     textDecoration: 'none',
+    color: theme.palette.secondary.main,
+    fontWeight: 600,
+    marginLeft: 4,
+    '&:hover': {
+      textDecoration: 'underline',
+    },
   },
   cardDetails: {
     display: 'flex',

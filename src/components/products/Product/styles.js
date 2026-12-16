@@ -1,19 +1,165 @@
-import {makeStyles} from '@material-ui/core/styles'
+import { makeStyles } from '@material-ui/core/styles';
 
-export default makeStyles(() => ({
-    root: {
-      maxWidth: '100%',
+export default makeStyles((theme) => ({
+  root: {
+    position: 'relative',
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    backgroundColor: theme.custom.colors.surface,
+    border: `1px solid ${theme.custom.colors.hairline}`,
+    borderRadius: 10,
+    boxShadow: 'none',
+    overflow: 'hidden',
+    transition: `transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), ${theme.custom.transition}`,
+    '&:hover': {
+      transform: 'translateY(-2px)',
+      boxShadow: theme.custom.colors.cardShadowHover,
     },
-    media: {
-      height: 0,
-      paddingTop: '56.25%', // 16:9
+  },
+  wishlistBtn: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    zIndex: 2,
+    width: 36,
+    height: 36,
+    backgroundColor: theme.custom.colors.overlayBtnBg,
+    border: `1px solid ${theme.custom.colors.hairline}`,
+    color: theme.custom.colors.ink,
+    transition: theme.custom.transition,
+    '&:hover': {
+      backgroundColor: theme.custom.colors.surface,
     },
-    cardActions: {
-      display: 'flex',
-      justifyContent: 'flex-end',
+  },
+  wishlistBtnActive: {
+    color: theme.custom.colors.danger,
+  },
+  clickableArea: {
+    flexGrow: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    cursor: 'pointer',
+    '&:focus-visible': {
+      outline: `2px solid ${theme.custom.colors.ink}`,
+      outlineOffset: -2,
     },
-    cardContent: {
-      display: 'flex',
-      justifyContent: 'space-between',
+  },
+  mediaWrap: {
+    position: 'relative',
+    width: '100%',
+    paddingTop: '75%', // 4:3 aspect ratio
+    backgroundColor: theme.custom.colors.media,
+    overflow: 'hidden',
+    transition: theme.custom.transition,
+  },
+  mediaImg: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    display: 'block',
+  },
+  mediaFallback: {
+    position: 'absolute',
+    inset: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: theme.spacing(2),
+    textAlign: 'center',
+    backgroundColor: theme.custom.colors.subtle,
+    color: theme.custom.colors.inkSecondary,
+  },
+  cardBody: {
+    flexGrow: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    padding: theme.spacing(2.5),
+    paddingBottom: theme.spacing(1.5),
+  },
+  metaRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 6,
+    fontSize: 12,
+    fontWeight: 500,
+    letterSpacing: '0.04em',
+    textTransform: 'uppercase',
+    color: theme.custom.colors.inkMuted,
+    marginBottom: theme.spacing(0.75),
+  },
+  outOfStockText: {
+    color: theme.custom.colors.danger,
+  },
+  titlePriceRow: {
+    display: 'flex',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: theme.spacing(1.5),
+    marginBottom: theme.spacing(1),
+  },
+  title: {
+    fontSize: 16,
+    fontWeight: 600,
+    lineHeight: 1.35,
+    color: theme.custom.colors.ink,
+    transition: theme.custom.transition,
+  },
+  price: {
+    fontSize: 15,
+    fontWeight: 600,
+    color: theme.custom.colors.ink,
+    fontVariantNumeric: 'tabular-nums',
+    whiteSpace: 'nowrap',
+    flexShrink: 0,
+    transition: theme.custom.transition,
+  },
+  description: {
+    fontSize: 14,
+    lineHeight: 1.55,
+    color: theme.custom.colors.inkSecondary,
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
+    margin: 0,
+    transition: theme.custom.transition,
+  },
+  cardActions: {
+    padding: theme.spacing(1, 2.5, 2.5),
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  addButton: {
+    width: '100%',
+    minHeight: 40,
+    borderRadius: 8,
+    textTransform: 'none',
+    fontWeight: 600,
+    fontSize: 14,
+    boxShadow: 'none',
+    backgroundColor: theme.custom.colors.btnBg,
+    color: theme.custom.colors.btnText,
+    transition: theme.custom.transition,
+    '&:hover': {
+      backgroundColor: theme.custom.colors.btnHover,
+      boxShadow: 'none',
     },
-  }));
+    '&:disabled': {
+      backgroundColor: theme.custom.colors.btnDisabledBg,
+      color: theme.custom.colors.btnDisabledText,
+    },
+  },
+  addedButton: {
+    backgroundColor: theme.custom.colors.successBg,
+    color: '#FFFFFF',
+    '&:hover': {
+      backgroundColor: theme.custom.colors.successBg,
+    },
+  },
+}));

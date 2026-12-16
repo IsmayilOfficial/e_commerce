@@ -1,4 +1,10 @@
-export {default as Navbar }  from './Navbar/Navbar';
-export {default as Products }  from './products/products';
-export {default as Cart }  from './Cart/Cart';
-export {default as Checkout }  from './CheckoutForm/Checkout/Checkout';
+export { default as Navbar } from './Navbar/Navbar';
+export { default as Products } from './products/products';
+export { default as ProductCatalog } from './products/ProductCatalog';
+export { default as ProductDetailModal } from './products/ProductDetailModal';
+export { default as Cart } from './Cart/Cart';
+export { default as CartDrawer } from './Cart/CartDrawer';
+export { default as WishlistDrawer } from './Wishlist/WishlistDrawer';
+export { default as Checkout } from './CheckoutForm/Checkout/Checkout';
+export { default as OrderHistory } from './Orders/OrderHistory';
+export { default as OrderReceipt } from './Orders/OrderReceipt';

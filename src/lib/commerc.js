@@ -1,47 +1,129 @@
 import Commerce from '@chec/commerce.js';
+import runningShoesImg from '../assets/images/product_running_shoes_1797447082553.jpg';
+import wirelessHeadphonesImg from '../assets/images/product_wireless_headphones_1797447085090.jpg';
+import canvasBackpackImg from '../assets/images/product_canvas_backpack_1797447084653.jpg';
+import classicWatchImg from '../assets/images/product_classic_watch_1797447082814.jpg';
+import merinoOvershirtImg from '../assets/images/product_merino_overshirt_1797447084593.jpg';
+import studioSpeakerImg from '../assets/images/product_studio_speaker_1797447086560.jpg';
 
 const checPublicKey = process.env.REACT_APP_CHEC_PUBLIC_KEY;
 
-const makeSvgThumb = (label, bg) =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="${bg}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="32" font-weight="600" fill="#ffffff">${label}</text></svg>`
-  )}`;
-
 const createMockCommerce = () => {
-  console.warn('[AI Studio] REACT_APP_CHEC_PUBLIC_KEY not set — using in-memory mock Commerce.js client');
-
   const sampleProducts = [
     {
       id: 'prod_1',
-      name: 'Running Shoes',
+      sku: 'BT-FW-01',
+      name: 'Tempo Slate Runner',
       price: { raw: 79.99, formatted: '79.99', formatted_with_symbol: '$79.99' },
-      description: '<p>Lightweight breathable running shoes for daily training.</p>',
-      media: { source: makeSvgThumb('Running Shoes', '#3f51b5') },
+      description: '<p>Lightweight breathable mesh running shoes engineered for daily road miles with dual-density EVA cushioning and high-abrasion rubber outsoles.</p>',
+      details: [
+        'Engineered open-weave mesh upper with reinforced heel counter',
+        '8mm heel-to-toe drop for balanced everyday road pacing',
+        'Weight: 245g (US Men’s 9) · Removable antimicrobial insole',
+      ],
+      categories: [{ id: 'cat_footwear', name: 'Footwear', slug: 'footwear' }],
+      inventory: { managed: true, available: 14 },
+      media: { source: runningShoesImg },
     },
     {
       id: 'prod_2',
-      name: 'Wireless Headphones',
-      price: { raw: 129.0, formatted: '129.00', formatted_with_symbol: '$129.00' },
-      description: '<p>Over-ear Bluetooth headphones with active noise cancellation.</p>',
-      media: { source: makeSvgThumb('Wireless Headphones', '#00897b') },
+      sku: 'BT-AU-02',
+      name: 'Studio ANC Headphones',
+      price: { raw: 189.0, formatted: '189.00', formatted_with_symbol: '$189.00' },
+      description: '<p>Over-ear wireless headphones with brushed aluminum yokes, memory-foam ear cushions, and hybrid active noise cancellation for focused listening.</p>',
+      details: [
+        '40mm custom neodymium drivers · Bluetooth 5.3 + USB-C audio',
+        'Up to 38 hours battery life with ANC enabled',
+        'Anodized aluminum headband yokes and replaceable lambskin pads',
+      ],
+      categories: [{ id: 'cat_audio', name: 'Audio', slug: 'audio' }],
+      inventory: { managed: true, available: 9 },
+      media: { source: wirelessHeadphonesImg },
     },
     {
       id: 'prod_3',
-      name: 'Canvas Backpack',
-      price: { raw: 54.5, formatted: '54.50', formatted_with_symbol: '$54.50' },
-      description: '<p>Durable everyday backpack with padded 15-inch laptop sleeve.</p>',
-      media: { source: makeSvgThumb('Canvas Backpack', '#5e35b1') },
+      sku: 'BT-CR-03',
+      name: 'Waxed Canvas Pack',
+      price: { raw: 118.5, formatted: '118.50', formatted_with_symbol: '$118.50' },
+      description: '<p>Weather-resistant waxed canvas daypack with full-grain leather straps, solid brass hardware, and a suspended 15-inch laptop sleeve.</p>',
+      details: [
+        '18oz Halley Stevensons dry-waxed cotton canvas',
+        '22L capacity · Padded compartment fits laptops up to 15"',
+        'Vegetable-tanned bridle leather trim and YKK AquaGuard zips',
+      ],
+      categories: [{ id: 'cat_carry', name: 'Carry', slug: 'carry' }],
+      inventory: { managed: true, available: 6 },
+      media: { source: canvasBackpackImg },
     },
     {
       id: 'prod_4',
-      name: 'Classic Watch',
-      price: { raw: 149.0, formatted: '149.00', formatted_with_symbol: '$149.00' },
-      description: '<p>Minimalist stainless-steel timepiece with leather strap.</p>',
-      media: { source: makeSvgThumb('Classic Watch', '#d81b60') },
+      sku: 'BT-TP-04',
+      name: 'Field Automatic Watch',
+      price: { raw: 245.0, formatted: '245.00', formatted_with_symbol: '$245.00' },
+      description: '<p>Brushed 38mm stainless-steel case with matte black dial, sapphire crystal, and vegetable-tanned leather strap built for everyday precision.</p>',
+      details: [
+        '316L brushed stainless-steel 38mm case · 100m water resistance',
+        'Japanese automatic movement with 42-hour power reserve',
+        'Domed sapphire crystal with anti-reflective inner coating',
+      ],
+      categories: [{ id: 'cat_timepieces', name: 'Timepieces', slug: 'timepieces' }],
+      inventory: { managed: true, available: 3 },
+      media: { source: classicWatchImg },
+    },
+    {
+      id: 'prod_5',
+      sku: 'BT-AP-05',
+      name: 'Heavyweight Merino Overshirt',
+      price: { raw: 134.0, formatted: '134.00', formatted_with_symbol: '$134.00' },
+      description: '<p>Structured charcoal-navy merino wool overshirt tailored for layering across seasons, finished with natural horn buttons and chest pocket.</p>',
+      details: [
+        '100% Australian extra-fine merino wool (380 GSM)',
+        'Naturally temperature-regulating and odor-resistant',
+        'Relaxed boxy fit · Corozo and horn button placket',
+      ],
+      categories: [{ id: 'cat_apparel', name: 'Apparel', slug: 'apparel' }],
+      inventory: { managed: true, available: 11 },
+      media: { source: merinoOvershirtImg },
+    },
+    {
+      id: 'prod_6',
+      sku: 'BT-AU-06',
+      name: 'Monolith Desk Speaker',
+      price: { raw: 68.0, formatted: '68.00', formatted_with_symbol: '$68.00' },
+      description: '<p>Compact anodized aluminum wireless speaker with woven acoustic fabric grille, tuned for balanced near-field clarity on desks and shelves.</p>',
+      details: [
+        'Bead-blasted aluminum enclosure with acoustic wool grille',
+        'Dual full-range drivers + rear passive bass radiator',
+        'USB-C power, 3.5mm aux input, and low-latency wireless pairing',
+      ],
+      categories: [{ id: 'cat_audio', name: 'Audio', slug: 'audio' }],
+      inventory: { managed: true, available: 0 },
+      media: { source: studioSpeakerImg },
     },
   ];
 
-  let lineItems = [];
+  const CART_STORAGE_KEY = 'baku_trade_cart_v1';
+
+  const loadStoredItems = () => {
+    try {
+      const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const saveStoredItems = (items) => {
+    try {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  };
+
+  let lineItems = loadStoredItems();
 
   const formatMoney = (amount) => ({
     raw: Number(amount.toFixed(2)),
@@ -61,6 +143,7 @@ const createMockCommerce = () => {
         name: item.name,
         quantity: item.quantity,
         media: item.media,
+        price: formatMoney(item.unitPrice),
         line_total: formatMoney(item.unitPrice * item.quantity),
       })),
       subtotal: formatMoney(totalAmount),
@@ -89,6 +172,7 @@ const createMockCommerce = () => {
               media: product.media,
             });
           }
+          saveStoredItems(lineItems);
         }
         return { cart: buildCart() };
       },
@@ -100,18 +184,22 @@ const createMockCommerce = () => {
             item.id === lineItemId ? { ...item, quantity } : item
           );
         }
+        saveStoredItems(lineItems);
         return { cart: buildCart() };
       },
       remove: async (lineItemId) => {
         lineItems = lineItems.filter((item) => item.id !== lineItemId);
+        saveStoredItems(lineItems);
         return { cart: buildCart() };
       },
       empty: async () => {
         lineItems = [];
+        saveStoredItems(lineItems);
         return { cart: buildCart() };
       },
       refresh: async () => {
         lineItems = [];
+        saveStoredItems(lineItems);
         return buildCart();
       },
     },
@@ -248,4 +336,3 @@ export const commerce = {
     ),
   },
 };
-
