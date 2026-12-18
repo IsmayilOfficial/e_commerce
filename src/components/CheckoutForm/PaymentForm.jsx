@@ -1,21 +1,56 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Typography, Button, Divider } from '@material-ui/core';
 import { useTheme } from '@material-ui/core/styles';
 import { Elements, CardElement, ElementsConsumer } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 
+import { calculateOrderTotals } from '../../lib/promoCode';
 import Review from './Review';
 
 const stripeKey = process.env.REACT_APP_STRIPE_PUBLIC_KEY;
 const stripePromise = stripeKey ? loadStripe(stripeKey) : null;
 
-const PaymentForm = ({ checkoutToken, nextStep, backStep, shippingData, onCaptureCheckout }) => {
+const PaymentForm = ({
+  checkoutToken,
+  nextStep,
+  backStep,
+  shippingData,
+  onCaptureCheckout,
+  appliedPromo = null,
+  onApplyPromo,
+  onRemovePromo,
+}) => {
   const theme = useTheme();
   const [paymentError, setPaymentError] = useState('');
 
+  const subtotalRaw =
+    (checkoutToken &&
+      checkoutToken.live &&
+      checkoutToken.live.subtotal &&
+      checkoutToken.live.subtotal.raw) ||
+    0;
+  const shippingRaw =
+    shippingData && typeof shippingData.shippingCostRaw === 'number'
+      ? shippingData.shippingCostRaw
+      : 0;
+  const shippingLabel =
+    (shippingData && shippingData.shippingOptionLabel) || 'Standard Shipping';
+
+  const totals = useMemo(
+    () =>
+      calculateOrderTotals({
+        subtotalRaw,
+        shippingRaw,
+        promo: appliedPromo,
+      }),
+    [subtotalRaw, shippingRaw, appliedPromo]
+  );
+
   const buildOrderPayload = (gateway, paymentMethodId) => ({
     line_items: checkoutToken.live.line_items,
-    subtotal: checkoutToken.live.subtotal,
+    subtotal: totals.subtotal,
+    totals,
+    promo: appliedPromo ? { code: appliedPromo.code, percent: appliedPromo.percent } : null,
     customer: {
       firstname: shippingData.firstName,
       lastname: shippingData.lastName,
@@ -29,7 +64,10 @@ const PaymentForm = ({ checkoutToken, nextStep, backStep, shippingData, onCaptur
       postal_zip_code: shippingData.zip,
       country: shippingData.shippingCountry,
     },
-    fulfillment: { shipping_method: shippingData.shippingOption },
+    fulfillment: {
+      shipping_method: shippingData.shippingOption,
+      shipping_label: shippingLabel,
+    },
     payment: {
       gateway,
       stripe: {
@@ -73,7 +111,14 @@ const PaymentForm = ({ checkoutToken, nextStep, backStep, shippingData, onCaptur
 
   return (
     <>
-      <Review checkoutToken={checkoutToken} />
+      <Review
+        checkoutToken={checkoutToken}
+        totals={totals}
+        shippingLabel={shippingLabel}
+        appliedPromo={appliedPromo}
+        onApplyPromo={onApplyPromo}
+        onRemovePromo={onRemovePromo}
+      />
       <Divider />
       <Typography variant="h6" gutterBottom style={{ margin: '20px 0 12px' }}>
         Payment method
@@ -130,7 +175,7 @@ const PaymentForm = ({ checkoutToken, nextStep, backStep, shippingData, onCaptur
                     gap: 12,
                   }}
                 >
-                  <Button variant="outlined" onClick={backStep}>
+                  <Button variant="outlined" onClick={backStep} style={{ textTransform: 'none' }}>
                     Back
                   </Button>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -147,8 +192,9 @@ const PaymentForm = ({ checkoutToken, nextStep, backStep, shippingData, onCaptur
                       variant="contained"
                       disabled={!stripe}
                       color="primary"
+                      style={{ textTransform: 'none', fontWeight: 600 }}
                     >
-                      Pay {checkoutToken.live.subtotal.formatted_with_symbol}
+                      Pay {totals.total.formatted_with_symbol}
                     </Button>
                   </div>
                 </div>
@@ -163,11 +209,16 @@ const PaymentForm = ({ checkoutToken, nextStep, backStep, shippingData, onCaptur
           </Typography>
           <br />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button variant="outlined" onClick={backStep}>
+            <Button variant="outlined" onClick={backStep} style={{ textTransform: 'none' }}>
               Back
             </Button>
-            <Button type="submit" variant="contained" color="primary">
-              Pay {checkoutToken.live.subtotal.formatted_with_symbol}
+            <Button
+              type="submit"
+              variant="contained"
+              color="primary"
+              style={{ textTransform: 'none', fontWeight: 600 }}
+            >
+              Pay {totals.total.formatted_with_symbol}
             </Button>
           </div>
         </form>

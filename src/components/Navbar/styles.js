@@ -5,7 +5,7 @@ export default makeStyles((theme) => ({
     boxShadow: 'none',
     backgroundColor: theme.custom.colors.surface,
     borderBottom: `1px solid ${theme.custom.colors.hairline}`,
-    transition: theme.custom.transition,
+    transition: `${theme.custom.transition}, top 180ms cubic-bezier(0.16, 1, 0.3, 1)`,
   },
   toolbar: {
     width: '100%',

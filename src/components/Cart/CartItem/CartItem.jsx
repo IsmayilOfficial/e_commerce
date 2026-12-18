@@ -1,31 +1,75 @@
 import React from 'react';
-import { Typography, Button, Card, CardActions, CardContent, CardMedia } from '@material-ui/core';
+import { Button } from '@material-ui/core';
 
 import useStyles from './styles';
 
 const CartItem = ({ item, onUpdateCartQty, onRemoveFromCart }) => {
   const classes = useStyles();
 
-  const handleUpdateCartQty = (lineItemId, newQuantity) => onUpdateCartQty(lineItemId, newQuantity);
-
-  const handleRemoveFromCart = (lineItemId) => onRemoveFromCart(lineItemId);
-
   return (
-    <Card className="cart-item">
-      <CardMedia image={item.media.source} alt={item.name} className={classes.media} />
-      <CardContent className={classes.cardContent}>
-        <Typography variant="h4">{item.name}</Typography>
-        <Typography variant="h5">{item.line_total.formatted_with_symbol}</Typography>
-      </CardContent>
-      <CardActions className={classes.cardActions}>
-        <div className={classes.buttons}>
-          <Button type="button" size="small" onClick={() => handleUpdateCartQty(item.id, item.quantity - 1)}>-</Button>
-          <Typography>&nbsp;{item.quantity}&nbsp;</Typography>
-          <Button type="button" size="small" onClick={() => handleUpdateCartQty(item.id, item.quantity + 1)}>+</Button>
+    <div className={classes.row}>
+      <div className={classes.thumbWrap}>
+        {item.media && item.media.source ? (
+          <img
+            src={item.media.source}
+            alt={item.name}
+            className={classes.thumbImg}
+            referrerPolicy="no-referrer"
+          />
+        ) : (
+          <div className={classes.thumbFallback}>{item.name}</div>
+        )}
+      </div>
+
+      <div className={classes.info}>
+        <div>
+          <div className={classes.topRow}>
+            <div className={classes.name}>{item.name}</div>
+            <div className={classes.lineTotal}>
+              {(item.line_total && item.line_total.formatted_with_symbol) || '$0.00'}
+            </div>
+          </div>
+          {item.variant_label && (
+            <div className={classes.metaLine}>{item.variant_label}</div>
+          )}
+          {item.price && item.price.formatted_with_symbol && (
+            <div className={classes.unitPrice}>
+              {item.price.formatted_with_symbol} each
+            </div>
+          )}
         </div>
-        <Button variant="contained" type="button" color="secondary" onClick={() => handleRemoveFromCart(item.id)}>Remove</Button>
-      </CardActions>
-    </Card>
+
+        <div className={classes.controlsRow}>
+          <div className={classes.qtyStepper} aria-label={`Quantity for ${item.name}`}>
+            <Button
+              type="button"
+              className={classes.qtyBtn}
+              onClick={() => onUpdateCartQty(item.id, item.quantity - 1)}
+              aria-label={`Decrease quantity of ${item.name}`}
+            >
+              -
+            </Button>
+            <span className={classes.qtyText}>{item.quantity}</span>
+            <Button
+              type="button"
+              className={classes.qtyBtn}
+              onClick={() => onUpdateCartQty(item.id, item.quantity + 1)}
+              aria-label={`Increase quantity of ${item.name}`}
+            >
+              +
+            </Button>
+          </div>
+
+          <Button
+            type="button"
+            className={classes.removeBtn}
+            onClick={() => onRemoveFromCart(item.id)}
+          >
+            Remove
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 };
 

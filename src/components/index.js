@@ -1,4 +1,5 @@
 export { default as Navbar } from './Navbar/Navbar';
+export { default as PromoBanner } from './Navbar/PromoBanner';
 export { default as Products } from './products/products';
 export { default as ProductCatalog } from './products/ProductCatalog';
 export { default as ProductDetailModal } from './products/ProductDetailModal';
@@ -8,3 +9,4 @@ export { default as WishlistDrawer } from './Wishlist/WishlistDrawer';
 export { default as Checkout } from './CheckoutForm/Checkout/Checkout';
 export { default as OrderHistory } from './Orders/OrderHistory';
 export { default as OrderReceipt } from './Orders/OrderReceipt';
+export { default as Footer } from './Footer/Footer';

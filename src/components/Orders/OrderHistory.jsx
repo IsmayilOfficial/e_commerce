@@ -86,7 +86,9 @@ const OrderHistory = ({ orders = [], onClearOrders }) => {
                 .filter(Boolean)
                 .join(' ');
               const totalFormatted =
-                (order.subtotal && order.subtotal.formatted_with_symbol) || '$0.00';
+                (order.total && order.total.formatted_with_symbol) ||
+                (order.subtotal && order.subtotal.formatted_with_symbol) ||
+                '$0.00';
 
               return (
                 <article key={order.customer_reference} className={classes.orderCard}>

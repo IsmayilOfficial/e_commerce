@@ -1,18 +1,127 @@
 import { makeStyles } from '@material-ui/core/styles';
 
-export default makeStyles(() => ({
-  media: {
-    height: 260,
-  },
-  cardContent: {
+export default makeStyles((theme) => ({
+  row: {
     display: 'flex',
-    justifyContent: 'space-between',
+    gap: theme.spacing(2.5),
+    padding: theme.spacing(2.5, 0),
+    borderBottom: `1px solid ${theme.custom.colors.hairline}`,
+    '&:last-child': {
+      borderBottom: 'none',
+    },
+    [theme.breakpoints.down('xs')]: {
+      gap: theme.spacing(1.75),
+    },
   },
-  cartActions: {
-    justifyContent: 'space-between',
+  thumbWrap: {
+    width: 96,
+    height: 96,
+    borderRadius: 8,
+    overflow: 'hidden',
+    backgroundColor: theme.custom.colors.media,
+    border: `1px solid ${theme.custom.colors.hairline}`,
+    flexShrink: 0,
+    [theme.breakpoints.down('xs')]: {
+      width: 76,
+      height: 76,
+    },
   },
-  buttons: {
+  thumbImg: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    display: 'block',
+  },
+  thumbFallback: {
+    width: '100%',
+    height: '100%',
     display: 'flex',
     alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: 11,
+    color: theme.custom.colors.inkMuted,
+    padding: 6,
+    textAlign: 'center',
+  },
+  info: {
+    flex: 1,
+    minWidth: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+  },
+  topRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: theme.spacing(2),
+  },
+  name: {
+    fontSize: 16,
+    fontWeight: 600,
+    color: theme.custom.colors.ink,
+    lineHeight: 1.35,
+  },
+  lineTotal: {
+    fontSize: 16,
+    fontWeight: 600,
+    color: theme.custom.colors.ink,
+    fontVariantNumeric: 'tabular-nums',
+    whiteSpace: 'nowrap',
+    flexShrink: 0,
+  },
+  metaLine: {
+    marginTop: 4,
+    fontSize: 13,
+    color: theme.custom.colors.inkSecondary,
+  },
+  unitPrice: {
+    marginTop: 2,
+    fontSize: 12.5,
+    color: theme.custom.colors.inkMuted,
+    fontVariantNumeric: 'tabular-nums',
+  },
+  controlsRow: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: theme.spacing(1.75),
+  },
+  qtyStepper: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    border: `1px solid ${theme.custom.colors.borderStrong}`,
+    borderRadius: 6,
+    height: 34,
+    backgroundColor: theme.custom.colors.surface,
+  },
+  qtyBtn: {
+    minWidth: 32,
+    height: 32,
+    padding: 0,
+    color: theme.custom.colors.ink,
+    fontSize: 15,
+    fontWeight: 600,
+    borderRadius: 4,
+  },
+  qtyText: {
+    minWidth: 28,
+    textAlign: 'center',
+    fontSize: 13.5,
+    fontWeight: 600,
+    color: theme.custom.colors.ink,
+    fontVariantNumeric: 'tabular-nums',
+  },
+  removeBtn: {
+    textTransform: 'none',
+    fontSize: 13,
+    fontWeight: 500,
+    color: theme.custom.colors.inkMuted,
+    padding: '4px 8px',
+    minWidth: 'auto',
+    '&:hover': {
+      color: theme.custom.colors.danger,
+      backgroundColor: theme.custom.colors.dangerHoverBg,
+    },
   },
 }));

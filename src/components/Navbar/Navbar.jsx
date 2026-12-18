@@ -18,12 +18,18 @@ const Navbar = ({
   onOpenWishlist,
   themeMode = 'light',
   onToggleTheme,
+  topOffset = 0,
 }) => {
   const classes = useStyles();
   const isDark = themeMode === 'dark';
 
   return (
-    <AppBar position="fixed" className={classes.appBar} color="inherit">
+    <AppBar
+      position="fixed"
+      className={classes.appBar}
+      color="inherit"
+      style={{ top: topOffset }}
+    >
       <Toolbar className={classes.toolbar}>
         <Typography component={Link} to="/" variant="h6" className={classes.title} color="inherit">
           <img src={logo} alt="Baku Trade" className={classes.image} />

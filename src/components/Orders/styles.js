@@ -268,11 +268,31 @@ export default makeStyles((theme) => ({
     fontVariantNumeric: 'tabular-nums',
     whiteSpace: 'nowrap',
   },
+  breakdownBlock: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 6,
+    paddingTop: theme.spacing(2),
+    paddingBottom: theme.spacing(1.5),
+    borderTop: `1px solid ${theme.custom.colors.hairline}`,
+  },
+  breakdownRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    fontSize: 13.5,
+    color: theme.custom.colors.inkSecondary,
+    fontVariantNumeric: 'tabular-nums',
+  },
+  discountRow: {
+    color: theme.custom.colors.success,
+    fontWeight: 600,
+  },
   totalBar: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'baseline',
-    paddingTop: theme.spacing(2),
+    paddingTop: theme.spacing(1.5),
     borderTop: `1px solid ${theme.custom.colors.hairline}`,
   },
   totalLabel: {

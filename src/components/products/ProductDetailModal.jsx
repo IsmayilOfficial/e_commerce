@@ -77,6 +77,8 @@ const ProductDetailModal = ({
   const [quantity, setQuantity] = useState(1);
   const [imgError, setImgError] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
+  const [selectedColor, setSelectedColor] = useState('');
+  const [selectedSize, setSelectedSize] = useState('');
 
   const [reviews, setReviews] = useState([]);
   const [ratingInput, setRatingInput] = useState(5);
@@ -91,9 +93,20 @@ const ProductDetailModal = ({
   }, []);
 
   useEffect(() => {
+    const colors =
+      (product && product.variants && Array.isArray(product.variants.colors)
+        ? product.variants.colors
+        : []) || [];
+    const sizes =
+      (product && product.variants && Array.isArray(product.variants.sizes)
+        ? product.variants.sizes
+        : []) || [];
+
     setQuantity(1);
     setImgError(false);
     setJustAdded(false);
+    setSelectedColor(colors.length > 0 ? colors[0].name : '');
+    setSelectedSize(sizes.length > 0 ? sizes[0] : '');
     setRatingInput(5);
     setHoverRating(0);
     setAuthorInput('');
@@ -104,7 +117,7 @@ const ProductDetailModal = ({
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0;
     }
-  }, [productId, open]);
+  }, [productId, open, product]);
 
   const reviewSummary = useMemo(() => getReviewSummary(reviews), [reviews]);
 
@@ -152,9 +165,25 @@ const ProductDetailModal = ({
   const mediaSrc = product.media && product.media.source;
   const priceMeta = getProductPriceHistory(product, 6);
 
+  const variantColors =
+    (product.variants && Array.isArray(product.variants.colors)
+      ? product.variants.colors
+      : []);
+  const variantSizes =
+    (product.variants && Array.isArray(product.variants.sizes)
+      ? product.variants.sizes
+      : []);
+
   const handleAdd = async () => {
     if (isOutOfStock || !onAddToCart) return;
-    await onAddToCart(product.id, quantity);
+    const selectedVariant =
+      variantColors.length > 0 || variantSizes.length > 0
+        ? {
+            color: selectedColor || (variantColors[0] && variantColors[0].name) || null,
+            size: selectedSize || variantSizes[0] || null,
+          }
+        : null;
+    await onAddToCart(product.id, quantity, selectedVariant);
     setJustAdded(true);
     if (onClose) {
       onClose();
@@ -277,6 +306,73 @@ const ProductDetailModal = ({
                   <li key={idx}>{detail}</li>
                 ))}
               </ul>
+            )}
+
+            {(variantColors.length > 0 || variantSizes.length > 0) && (
+              <div className={classes.variantsBlock}>
+                {variantColors.length > 0 && (
+                  <div className={classes.variantGroup}>
+                    <div className={classes.variantLabelRow}>
+                      <span className={classes.variantLabel}>Color</span>
+                      <span className={classes.variantSelectedText}>
+                        {selectedColor || variantColors[0].name}
+                      </span>
+                    </div>
+                    <div className={classes.swatchesRow} role="group" aria-label="Select color">
+                      {variantColors.map((color) => {
+                        const isActive = (selectedColor || variantColors[0].name) === color.name;
+                        return (
+                          <button
+                            key={color.name}
+                            type="button"
+                            onClick={() => setSelectedColor(color.name)}
+                            aria-pressed={isActive}
+                            aria-label={`Color ${color.name}`}
+                            title={color.name}
+                            className={`${classes.swatchBtn} ${
+                              isActive ? classes.swatchBtnActive : ''
+                            }`}
+                          >
+                            <span
+                              className={classes.swatchFill}
+                              style={{ backgroundColor: color.hex }}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {variantSizes.length > 0 && (
+                  <div className={classes.variantGroup}>
+                    <div className={classes.variantLabelRow}>
+                      <span className={classes.variantLabel}>Size</span>
+                      <span className={classes.variantSelectedText}>
+                        {selectedSize || variantSizes[0]}
+                      </span>
+                    </div>
+                    <div className={classes.sizesRow} role="group" aria-label="Select size">
+                      {variantSizes.map((size) => {
+                        const isActive = (selectedSize || variantSizes[0]) === size;
+                        return (
+                          <button
+                            key={size}
+                            type="button"
+                            onClick={() => setSelectedSize(size)}
+                            aria-pressed={isActive}
+                            className={`${classes.sizeBtn} ${
+                              isActive ? classes.sizeBtnActive : ''
+                            }`}
+                          >
+                            {size}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
 
             <div className={classes.actionsRow}>

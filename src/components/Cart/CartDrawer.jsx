@@ -3,6 +3,8 @@ import { Drawer, IconButton, Button, Typography } from '@material-ui/core';
 import { Close, ShoppingCartOutlined } from '@material-ui/icons';
 import { Link } from 'react-router-dom';
 
+import PromoCodeInput from './PromoCodeInput';
+import { calculateOrderTotals } from '../../lib/promoCode';
 import useStyles from './cartDrawerStyles';
 
 const CartDrawer = ({
@@ -12,12 +14,15 @@ const CartDrawer = ({
   onUpdateCartQty,
   onRemoveFromCart,
   onEmptyCart,
+  appliedPromo = null,
+  onApplyPromo,
+  onRemovePromo,
 }) => {
   const classes = useStyles();
   const lineItems = Array.isArray(cart.line_items) ? cart.line_items : [];
   const totalItems = cart.total_items || 0;
-  const subtotalFormatted =
-    (cart.subtotal && cart.subtotal.formatted_with_symbol) || '$0.00';
+  const subtotalRaw = (cart.subtotal && cart.subtotal.raw) || 0;
+  const totals = calculateOrderTotals({ subtotalRaw, promo: appliedPromo });
 
   return (
     <Drawer
@@ -86,6 +91,9 @@ const CartDrawer = ({
                         {(item.line_total && item.line_total.formatted_with_symbol) || '$0.00'}
                       </div>
                     </div>
+                    {item.variant_label && (
+                      <div className={classes.itemVariant}>{item.variant_label}</div>
+                    )}
                     {item.price && item.price.formatted_with_symbol && (
                       <div className={classes.itemUnitPrice}>
                         {item.price.formatted_with_symbol} each
@@ -131,12 +139,32 @@ const CartDrawer = ({
 
       {lineItems.length > 0 && (
         <div className={classes.footer}>
+          <div className={classes.promoBlock}>
+            <PromoCodeInput
+              appliedPromo={appliedPromo}
+              onApplyPromo={onApplyPromo}
+              onRemovePromo={onRemovePromo}
+              showLabel={false}
+              inputId="cart-drawer-promo-input"
+            />
+          </div>
+
+          <div className={classes.summaryLine}>
+            <span>Subtotal</span>
+            <span>{totals.subtotal.formatted_with_symbol}</span>
+          </div>
+          {totals.discount.raw > 0 && (
+            <div className={`${classes.summaryLine} ${classes.discountLine}`}>
+              <span>Discount ({appliedPromo.code})</span>
+              <span>-{totals.discount.formatted_with_symbol}</span>
+            </div>
+          )}
           <div className={classes.subtotalRow}>
-            <span className={classes.subtotalLabel}>Subtotal</span>
-            <span className={classes.subtotalValue}>{subtotalFormatted}</span>
+            <span className={classes.subtotalLabel}>Estimated Total</span>
+            <span className={classes.subtotalValue}>{totals.total.formatted_with_symbol}</span>
           </div>
           <div className={classes.shippingNote}>
-            Shipping and taxes calculated at checkout.
+            Shipping calculated at checkout.
           </div>
 
           <Button

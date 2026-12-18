@@ -21,6 +21,14 @@ const createMockCommerce = () => {
         '8mm heel-to-toe drop for balanced everyday road pacing',
         'Weight: 245g (US Men’s 9) · Removable antimicrobial insole',
       ],
+      variants: {
+        colors: [
+          { name: 'Slate', hex: '#475569' },
+          { name: 'Chalk', hex: '#E2E8F0' },
+          { name: 'Obsidian', hex: '#0F172A' },
+        ],
+        sizes: ['US 8', 'US 9', 'US 10', 'US 11'],
+      },
       categories: [{ id: 'cat_footwear', name: 'Footwear', slug: 'footwear' }],
       inventory: { managed: true, available: 14 },
       media: { source: runningShoesImg },
@@ -36,6 +44,14 @@ const createMockCommerce = () => {
         'Up to 38 hours battery life with ANC enabled',
         'Anodized aluminum headband yokes and replaceable lambskin pads',
       ],
+      variants: {
+        colors: [
+          { name: 'Brushed Silver', hex: '#CBD5E1' },
+          { name: 'Matte Black', hex: '#1E293B' },
+          { name: 'Warm Sand', hex: '#C7B8A1' },
+        ],
+        sizes: [],
+      },
       categories: [{ id: 'cat_audio', name: 'Audio', slug: 'audio' }],
       inventory: { managed: true, available: 9 },
       media: { source: wirelessHeadphonesImg },
@@ -51,6 +67,14 @@ const createMockCommerce = () => {
         '22L capacity · Padded compartment fits laptops up to 15"',
         'Vegetable-tanned bridle leather trim and YKK AquaGuard zips',
       ],
+      variants: {
+        colors: [
+          { name: 'Field Olive', hex: '#4D5D4E' },
+          { name: 'Charcoal', hex: '#334155' },
+          { name: 'Saddle Tan', hex: '#9A6B42' },
+        ],
+        sizes: ['18L', '22L'],
+      },
       categories: [{ id: 'cat_carry', name: 'Carry', slug: 'carry' }],
       inventory: { managed: true, available: 6 },
       media: { source: canvasBackpackImg },
@@ -66,6 +90,13 @@ const createMockCommerce = () => {
         'Japanese automatic movement with 42-hour power reserve',
         'Domed sapphire crystal with anti-reflective inner coating',
       ],
+      variants: {
+        colors: [
+          { name: 'Steel / Black', hex: '#0F172A' },
+          { name: 'Steel / Navy', hex: '#1E3A5F' },
+        ],
+        sizes: ['38mm', '40mm'],
+      },
       categories: [{ id: 'cat_timepieces', name: 'Timepieces', slug: 'timepieces' }],
       inventory: { managed: true, available: 3 },
       media: { source: classicWatchImg },
@@ -81,6 +112,14 @@ const createMockCommerce = () => {
         'Naturally temperature-regulating and odor-resistant',
         'Relaxed boxy fit · Corozo and horn button placket',
       ],
+      variants: {
+        colors: [
+          { name: 'Charcoal Navy', hex: '#1E293B' },
+          { name: 'Deep Spruce', hex: '#134E4A' },
+          { name: 'Oatmeal', hex: '#D6CEBE' },
+        ],
+        sizes: ['S', 'M', 'L', 'XL'],
+      },
       categories: [{ id: 'cat_apparel', name: 'Apparel', slug: 'apparel' }],
       inventory: { managed: true, available: 11 },
       media: { source: merinoOvershirtImg },
@@ -96,6 +135,13 @@ const createMockCommerce = () => {
         'Dual full-range drivers + rear passive bass radiator',
         'USB-C power, 3.5mm aux input, and low-latency wireless pairing',
       ],
+      variants: {
+        colors: [
+          { name: 'Anodized Silver', hex: '#94A3B8' },
+          { name: 'Graphite', hex: '#334155' },
+        ],
+        sizes: [],
+      },
       categories: [{ id: 'cat_audio', name: 'Audio', slug: 'audio' }],
       inventory: { managed: true, available: 0 },
       media: { source: studioSpeakerImg },
@@ -103,6 +149,23 @@ const createMockCommerce = () => {
   ];
 
   const CART_STORAGE_KEY = 'baku_trade_cart_v1';
+
+  const getDefaultVariant = (product) => {
+    const colors = (product && product.variants && product.variants.colors) || [];
+    const sizes = (product && product.variants && product.variants.sizes) || [];
+    return {
+      color: colors.length > 0 ? colors[0].name : null,
+      size: sizes.length > 0 ? sizes[0] : null,
+    };
+  };
+
+  const buildVariantLabel = (variant) =>
+    [variant && variant.color, variant && variant.size].filter(Boolean).join(' · ');
+
+  const normalizeVariantKey = (value) =>
+    String(value || 'std')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_');
 
   const loadStoredItems = () => {
     try {
@@ -143,6 +206,8 @@ const createMockCommerce = () => {
         name: item.name,
         quantity: item.quantity,
         media: item.media,
+        variant: item.variant || null,
+        variant_label: item.variant_label || buildVariantLabel(item.variant),
         price: formatMoney(item.unitPrice),
         line_total: formatMoney(item.unitPrice * item.quantity),
       })),
@@ -156,20 +221,32 @@ const createMockCommerce = () => {
     },
     cart: {
       retrieve: async () => buildCart(),
-      add: async (productId, quantity = 1) => {
+      add: async (productId, quantity = 1, selectedVariant = null) => {
         const product = sampleProducts.find((p) => p.id === productId);
         if (product) {
-          const existing = lineItems.find((item) => item.product_id === productId);
+          const defaults = getDefaultVariant(product);
+          const resolvedVariant = {
+            color: (selectedVariant && selectedVariant.color) || defaults.color,
+            size: (selectedVariant && selectedVariant.size) || defaults.size,
+          };
+          const variantLabel = buildVariantLabel(resolvedVariant);
+          const itemId = variantLabel
+            ? `item_${productId}_${normalizeVariantKey(resolvedVariant.color)}_${normalizeVariantKey(resolvedVariant.size)}`
+            : `item_${productId}`;
+
+          const existing = lineItems.find((item) => item.id === itemId);
           if (existing) {
             existing.quantity += quantity;
           } else {
             lineItems.push({
-              id: `item_${productId}`,
+              id: itemId,
               product_id: product.id,
               name: product.name,
               unitPrice: product.price.raw,
               quantity,
               media: product.media,
+              variant: resolvedVariant,
+              variant_label: variantLabel,
             });
           }
           saveStoredItems(lineItems);

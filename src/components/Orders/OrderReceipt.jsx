@@ -45,8 +45,18 @@ const OrderReceipt = ({ order, showNavigationActions = false }) => {
   ].filter(Boolean);
 
   const lineItems = Array.isArray(order.line_items) ? order.line_items : [];
-  const totalFormatted =
+  const subtotalFormatted =
     (order.subtotal && order.subtotal.formatted_with_symbol) || '$0.00';
+  const discountRaw = (order.discount && order.discount.raw) || 0;
+  const discountFormatted =
+    (order.discount && order.discount.formatted_with_symbol) || '$0.00';
+  const shippingRaw = (order.shipping_cost && order.shipping_cost.raw) || 0;
+  const shippingFormatted =
+    shippingRaw > 0
+      ? order.shipping_cost.formatted_with_symbol
+      : 'Free';
+  const totalFormatted =
+    (order.total && order.total.formatted_with_symbol) || subtotalFormatted;
 
   return (
     <div>
@@ -108,7 +118,10 @@ const OrderReceipt = ({ order, showNavigationActions = false }) => {
                 )}
                 <div style={{ minWidth: 0 }}>
                   <div className={classes.lineItemName}>{item.name}</div>
-                  <div className={classes.lineItemQty}>Quantity: {item.quantity}</div>
+                  <div className={classes.lineItemQty}>
+                    {item.variant_label ? `${item.variant_label} · ` : ''}
+                    Quantity: {item.quantity}
+                  </div>
                 </div>
               </div>
               <div className={classes.lineItemPrice}>
@@ -118,6 +131,23 @@ const OrderReceipt = ({ order, showNavigationActions = false }) => {
           ))}
         </div>
       )}
+
+      <div className={classes.breakdownBlock}>
+        <div className={classes.breakdownRow}>
+          <span>Subtotal</span>
+          <span>{subtotalFormatted}</span>
+        </div>
+        {discountRaw > 0 && order.promo_code && (
+          <div className={`${classes.breakdownRow} ${classes.discountRow}`}>
+            <span>Discount ({order.promo_code})</span>
+            <span>-{discountFormatted}</span>
+          </div>
+        )}
+        <div className={classes.breakdownRow}>
+          <span>{(order.shipping && order.shipping.method) || 'Shipping'}</span>
+          <span>{shippingFormatted}</span>
+        </div>
+      </div>
 
       <div className={classes.totalBar}>
         <span className={classes.totalLabel}>Total Paid</span>

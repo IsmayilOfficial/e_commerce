@@ -19,19 +19,25 @@ export default makeStyles((theme) => ({
   paper: {
     marginTop: theme.spacing(3),
     marginBottom: theme.spacing(3),
-    padding: theme.spacing(2),
+    padding: theme.spacing(3),
+    borderRadius: 12,
+    border: `1px solid ${theme.custom.colors.hairline}`,
+    boxShadow: 'none',
+    backgroundColor: theme.custom.colors.surface,
     [theme.breakpoints.down('xs')]: {
       width: '100%',
-      marginTop: 60,
+      marginTop: 24,
+      padding: theme.spacing(2),
     },
     [theme.breakpoints.up(600 + theme.spacing(3) * 2)]: {
-      marginTop: theme.spacing(6),
+      marginTop: theme.spacing(5),
       marginBottom: theme.spacing(6),
-      padding: theme.spacing(3),
+      padding: theme.spacing(4),
     },
   },
   stepper: {
-    padding: theme.spacing(3, 0, 5),
+    padding: theme.spacing(3, 0, 4),
+    backgroundColor: 'transparent',
   },
   buttons: {
     display: 'flex',

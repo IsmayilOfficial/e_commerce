@@ -62,6 +62,20 @@ export const buildOrderRecord = (incomingOrder = {}, submittedOrder = {}) => {
 
   const customer = incomingOrder.customer || submittedOrder.customer || {};
   const shipping = submittedOrder.shipping || incomingOrder.shipping || {};
+  const totals = submittedOrder.totals || null;
+
+  const subtotalAmount =
+    (totals && totals.subtotal) ||
+    subtotal;
+  const discountAmount =
+    (totals && totals.discount) ||
+    { raw: 0, formatted: '0.00', formatted_with_symbol: '$0.00' };
+  const shippingCost =
+    (totals && totals.shipping) ||
+    { raw: 0, formatted: '0.00', formatted_with_symbol: '$0.00' };
+  const totalAmount =
+    (totals && totals.total) ||
+    subtotalAmount;
 
   return {
     id: incomingOrder.id || reference,
@@ -80,11 +94,19 @@ export const buildOrderRecord = (incomingOrder = {}, submittedOrder = {}) => {
       postal_zip_code: shipping.postal_zip_code || '',
       country: shipping.country || '',
       method:
+        (submittedOrder.fulfillment && submittedOrder.fulfillment.shipping_label) ||
         (submittedOrder.fulfillment && submittedOrder.fulfillment.shipping_method) ||
         'Standard Shipping',
     },
     line_items: lineItems,
-    subtotal,
+    subtotal: subtotalAmount,
+    promo_code:
+      (submittedOrder.promo && submittedOrder.promo.code) || null,
+    discount_percent:
+      (submittedOrder.promo && submittedOrder.promo.percent) || 0,
+    discount: discountAmount,
+    shipping_cost: shippingCost,
+    total: totalAmount,
     payment_method:
       submittedOrder.payment && submittedOrder.payment.gateway === 'demo'
         ? 'Demo Checkout'

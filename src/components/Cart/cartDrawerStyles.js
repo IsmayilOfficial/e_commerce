@@ -157,6 +157,11 @@ export default makeStyles((theme) => ({
     whiteSpace: 'nowrap',
     flexShrink: 0,
   },
+  itemVariant: {
+    fontSize: 12.5,
+    color: theme.custom.colors.inkSecondary,
+    marginTop: 2,
+  },
   itemUnitPrice: {
     fontSize: 12.5,
     color: theme.custom.colors.inkMuted,
@@ -207,14 +212,33 @@ export default makeStyles((theme) => ({
     },
   },
   footer: {
-    padding: theme.spacing(2.5, 3, 3),
+    padding: theme.spacing(2, 3, 2.75),
     borderTop: `1px solid ${theme.custom.colors.hairline}`,
     backgroundColor: theme.custom.colors.canvas,
+  },
+  promoBlock: {
+    marginBottom: theme.spacing(2),
+    paddingBottom: theme.spacing(2),
+    borderBottom: `1px solid ${theme.custom.colors.hairline}`,
+  },
+  summaryLine: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    fontSize: 13.5,
+    color: theme.custom.colors.inkSecondary,
+    fontVariantNumeric: 'tabular-nums',
+    marginBottom: 6,
+  },
+  discountLine: {
+    color: theme.custom.colors.success,
+    fontWeight: 600,
   },
   subtotalRow: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'baseline',
+    marginTop: 6,
     marginBottom: 4,
   },
   subtotalLabel: {

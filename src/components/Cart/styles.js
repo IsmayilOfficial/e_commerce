@@ -2,34 +2,200 @@ import { makeStyles } from '@material-ui/core/styles';
 
 export default makeStyles((theme) => ({
   toolbar: theme.mixins.toolbar,
-  title: {
-    marginTop: '5%',
-  },
-  emptyButton: {
-    minWidth: '150px',
+  page: {
+    flexGrow: 1,
+    backgroundColor: theme.custom.colors.canvas,
+    padding: theme.spacing(4, 3, 8),
+    transition: theme.custom.transition,
     [theme.breakpoints.down('xs')]: {
-      marginBottom: '5px',
-    },
-    [theme.breakpoints.up('xs')]: {
-      marginRight: '20px',
+      padding: theme.spacing(3, 2, 6),
     },
   },
-  checkoutButton: {
-    minWidth: '150px',
+  container: {
+    maxWidth: 1120,
+    margin: '0 auto',
   },
-  link: {
-    textDecoration: 'none',
-    color: theme.palette.secondary.main,
-    fontWeight: 600,
-    marginLeft: 4,
-    '&:hover': {
-      textDecoration: 'underline',
-    },
-  },
-  cardDetails: {
+  headerRow: {
     display: 'flex',
-    marginTop: '10%',
-    width: '100%',
+    flexWrap: 'wrap',
+    alignItems: 'flex-end',
     justifyContent: 'space-between',
+    gap: theme.spacing(2),
+    marginBottom: theme.spacing(3.5),
+  },
+  heading: {
+    fontSize: 'clamp(1.75rem, 3vw, 2.25rem)',
+    fontWeight: 700,
+    letterSpacing: '-0.02em',
+    lineHeight: 1.15,
+    color: theme.custom.colors.ink,
+    margin: 0,
+  },
+  subtitle: {
+    marginTop: theme.spacing(0.75),
+    fontSize: 15,
+    color: theme.custom.colors.inkSecondary,
+  },
+  countText: {
+    fontSize: 13.5,
+    color: theme.custom.colors.inkMuted,
+    fontVariantNumeric: 'tabular-nums',
+  },
+  emptyBox: {
+    padding: theme.spacing(8, 3),
+    textAlign: 'center',
+    backgroundColor: theme.custom.colors.surface,
+    border: `1px solid ${theme.custom.colors.hairline}`,
+    borderRadius: 10,
+  },
+  emptyIcon: {
+    fontSize: 40,
+    color: theme.custom.colors.inkMuted,
+    marginBottom: 14,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: 600,
+    color: theme.custom.colors.ink,
+    marginBottom: theme.spacing(1),
+  },
+  emptyBody: {
+    fontSize: 14,
+    color: theme.custom.colors.inkMuted,
+    marginBottom: theme.spacing(3),
+  },
+  layoutGrid: {
+    display: 'grid',
+    gridTemplateColumns: '1.55fr 1fr',
+    gap: theme.spacing(3.5),
+    alignItems: 'start',
+    [theme.breakpoints.down('sm')]: {
+      gridTemplateColumns: '1fr',
+      gap: theme.spacing(3),
+    },
+  },
+  itemsPanel: {
+    backgroundColor: theme.custom.colors.surface,
+    border: `1px solid ${theme.custom.colors.hairline}`,
+    borderRadius: 10,
+    padding: theme.spacing(1, 3),
+    transition: theme.custom.transition,
+    [theme.breakpoints.down('xs')]: {
+      padding: theme.spacing(1, 2),
+    },
+  },
+  summaryPanel: {
+    backgroundColor: theme.custom.colors.surface,
+    border: `1px solid ${theme.custom.colors.hairline}`,
+    borderRadius: 10,
+    padding: theme.spacing(3),
+    position: 'sticky',
+    top: 120,
+    transition: theme.custom.transition,
+    [theme.breakpoints.down('sm')]: {
+      position: 'static',
+    },
+  },
+  summaryTitle: {
+    fontSize: 17,
+    fontWeight: 600,
+    color: theme.custom.colors.ink,
+    margin: 0,
+    marginBottom: theme.spacing(2.25),
+  },
+  promoSection: {
+    marginBottom: theme.spacing(2.5),
+    paddingBottom: theme.spacing(2.5),
+    borderBottom: `1px solid ${theme.custom.colors.hairline}`,
+  },
+  summaryLine: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    fontSize: 14,
+    color: theme.custom.colors.inkSecondary,
+    fontVariantNumeric: 'tabular-nums',
+    marginBottom: theme.spacing(1.25),
+  },
+  discountLine: {
+    color: theme.custom.colors.success,
+    fontWeight: 600,
+  },
+  totalRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    paddingTop: theme.spacing(1.75),
+    marginTop: theme.spacing(1),
+    marginBottom: theme.spacing(2.5),
+    borderTop: `1px solid ${theme.custom.colors.hairline}`,
+  },
+  totalLabel: {
+    fontSize: 15.5,
+    fontWeight: 600,
+    color: theme.custom.colors.ink,
+  },
+  totalValue: {
+    fontSize: 20,
+    fontWeight: 700,
+    color: theme.custom.colors.ink,
+    fontVariantNumeric: 'tabular-nums',
+  },
+  checkoutBtn: {
+    width: '100%',
+    minHeight: 44,
+    borderRadius: 8,
+    textTransform: 'none',
+    fontWeight: 600,
+    fontSize: 14.5,
+    backgroundColor: theme.custom.colors.btnBg,
+    color: theme.custom.colors.btnText,
+    boxShadow: 'none',
+    '&:hover': {
+      backgroundColor: theme.custom.colors.btnHover,
+      boxShadow: 'none',
+    },
+  },
+  secondaryActions: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: theme.spacing(1.5),
+  },
+  textBtn: {
+    textTransform: 'none',
+    fontSize: 13,
+    fontWeight: 500,
+    color: theme.custom.colors.inkSecondary,
+    padding: '4px 6px',
+    '&:hover': {
+      color: theme.custom.colors.ink,
+      backgroundColor: 'transparent',
+    },
+  },
+  dangerTextBtn: {
+    textTransform: 'none',
+    fontSize: 13,
+    fontWeight: 500,
+    color: theme.custom.colors.inkMuted,
+    padding: '4px 6px',
+    '&:hover': {
+      color: theme.custom.colors.danger,
+      backgroundColor: theme.custom.colors.dangerHoverBg,
+    },
+  },
+  browseBtn: {
+    textTransform: 'none',
+    fontWeight: 600,
+    fontSize: 14,
+    borderRadius: 8,
+    padding: '9px 20px',
+    backgroundColor: theme.custom.colors.btnBg,
+    color: theme.custom.colors.btnText,
+    boxShadow: 'none',
+    '&:hover': {
+      backgroundColor: theme.custom.colors.btnHover,
+      boxShadow: 'none',
+    },
   },
 }));

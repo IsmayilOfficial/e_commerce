@@ -5,12 +5,14 @@ import { BrowserRouter as Router, Switch, Route } from 'react-router-dom';
 
 import {
   Navbar,
+  PromoBanner,
   ProductCatalog,
   Cart,
   CartDrawer,
   WishlistDrawer,
   Checkout,
   OrderHistory,
+  Footer,
 } from './components';
 import { createAppTheme, loadThemeMode, saveThemeMode } from './theme';
 import { commerce } from './lib/commerc';
@@ -21,6 +23,16 @@ import {
   removeWishlistItem,
   clearWishlistStorage,
 } from './lib/wishlistStorage';
+import {
+  PROMO_HEIGHT,
+  isPromoDismissed,
+  dismissPromoBanner,
+} from './lib/promoBannerStorage';
+import {
+  loadAppliedPromo,
+  saveAppliedPromo,
+  clearAppliedPromo,
+} from './lib/promoCode';
 
 const App = () => {
   const [themeMode, setThemeMode] = useState(() => loadThemeMode());
@@ -35,6 +47,22 @@ const App = () => {
   const [order, setOrder] = useState({});
   const [orders, setOrders] = useState(() => loadOrders());
   const [errorMessage, setErrorMessage] = useState('');
+  const [promoDismissed, setPromoDismissed] = useState(() => isPromoDismissed());
+  const [appliedPromo, setAppliedPromo] = useState(() => loadAppliedPromo());
+
+  const handleDismissPromo = useCallback(() => {
+    dismissPromoBanner();
+    setPromoDismissed(true);
+  }, []);
+
+  const handleApplyPromo = useCallback((promo) => {
+    saveAppliedPromo(promo);
+    setAppliedPromo(promo);
+  }, []);
+
+  const handleRemovePromo = useCallback(() => {
+    setAppliedPromo(clearAppliedPromo());
+  }, []);
 
   const handleToggleTheme = useCallback(() => {
     setThemeMode((prev) => {
@@ -65,8 +93,8 @@ const App = () => {
     }
   }, []);
 
-  const handleAddToCart = async (productId, quantity = 1) => {
-    const item = await commerce.cart.add(productId, quantity);
+  const handleAddToCart = async (productId, quantity = 1, variant = null) => {
+    const item = await commerce.cart.add(productId, quantity, variant);
     setCart(item.cart);
     setCartOpen(true);
   };
@@ -100,6 +128,7 @@ const App = () => {
       const updatedOrders = saveOrder(savedRecord);
       setOrders(updatedOrders);
       setOrder(savedRecord);
+      setAppliedPromo(clearAppliedPromo());
       await refreshCart();
     } catch (error) {
       setErrorMessage(
@@ -155,18 +184,23 @@ const App = () => {
     fetchCart();
   }, [fetchProducts, fetchCart]);
 
+  const promoOffset = promoDismissed ? 0 : PROMO_HEIGHT;
+
   return (
     <ThemeProvider theme={theme}>
       <Router>
         <div
           style={{
             display: 'flex',
+            flexDirection: 'column',
             minHeight: '100vh',
+            paddingTop: promoOffset,
             backgroundColor: theme.custom.colors.canvas,
-            transition: theme.custom.transition,
+            transition: `${theme.custom.transition}, padding-top 180ms cubic-bezier(0.16, 1, 0.3, 1)`,
           }}
         >
           <CssBaseline />
+          {!promoDismissed && <PromoBanner onDismiss={handleDismissPromo} />}
           <Navbar
             totalItems={cart.total_items}
             wishlistCount={wishlist.length}
@@ -174,6 +208,7 @@ const App = () => {
             onOpenWishlist={() => setWishlistOpen(true)}
             themeMode={themeMode}
             onToggleTheme={handleToggleTheme}
+            topOffset={promoOffset}
           />
           <CartDrawer
             open={cartOpen}
@@ -182,6 +217,9 @@ const App = () => {
             onUpdateCartQty={handleUpdateCartQty}
             onRemoveFromCart={handleRemoveFromCart}
             onEmptyCart={handleEmptyCart}
+            appliedPromo={appliedPromo}
+            onApplyPromo={handleApplyPromo}
+            onRemovePromo={handleRemovePromo}
           />
           <WishlistDrawer
             open={wishlistOpen}
@@ -192,38 +230,50 @@ const App = () => {
             onMoveAllToCart={handleMoveAllWishlistToCart}
             onClearWishlist={handleClearWishlist}
           />
-          <Switch>
-            <Route exact path="/">
-              <ProductCatalog
-                products={products}
-                onAddToCart={handleAddToCart}
-                loading={productsLoading}
-                error={productsError}
-                onRetry={fetchProducts}
-                wishlistIds={wishlistIds}
-                onToggleWishlist={handleToggleWishlist}
-              />
-            </Route>
-            <Route exact path="/cart">
-              <Cart
-                cart={cart}
-                onUpdateCartQty={handleUpdateCartQty}
-                onRemoveFromCart={handleRemoveFromCart}
-                onEmptyCart={handleEmptyCart}
-              />
-            </Route>
-            <Route exact path="/orders">
-              <OrderHistory orders={orders} onClearOrders={handleClearOrders} />
-            </Route>
-            <Route path="/checkout" exact>
-              <Checkout
-                cart={cart}
-                order={order}
-                onCaptureCheckout={handleCaptureCheckout}
-                error={errorMessage}
-              />
-            </Route>
-          </Switch>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <Switch>
+              <Route exact path="/">
+                <ProductCatalog
+                  products={products}
+                  onAddToCart={handleAddToCart}
+                  loading={productsLoading}
+                  error={productsError}
+                  onRetry={fetchProducts}
+                  wishlistIds={wishlistIds}
+                  onToggleWishlist={handleToggleWishlist}
+                />
+              </Route>
+              <Route exact path="/cart">
+                <Cart
+                  cart={cart}
+                  onUpdateCartQty={handleUpdateCartQty}
+                  onRemoveFromCart={handleRemoveFromCart}
+                  onEmptyCart={handleEmptyCart}
+                  appliedPromo={appliedPromo}
+                  onApplyPromo={handleApplyPromo}
+                  onRemovePromo={handleRemovePromo}
+                />
+              </Route>
+              <Route exact path="/orders">
+                <OrderHistory orders={orders} onClearOrders={handleClearOrders} />
+              </Route>
+              <Route path="/checkout" exact>
+                <Checkout
+                  cart={cart}
+                  order={order}
+                  onCaptureCheckout={handleCaptureCheckout}
+                  error={errorMessage}
+                  appliedPromo={appliedPromo}
+                  onApplyPromo={handleApplyPromo}
+                  onRemovePromo={handleRemovePromo}
+                />
+              </Route>
+            </Switch>
+          </div>
+          <Footer
+            onOpenCart={() => setCartOpen(true)}
+            onOpenWishlist={() => setWishlistOpen(true)}
+          />
         </div>
       </Router>
     </ThemeProvider>
