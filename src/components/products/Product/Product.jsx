@@ -8,6 +8,11 @@ import {
   CompareArrows,
 } from '@material-ui/icons';
 
+import {
+  getProductVariants,
+  resolveVariant,
+  buildVariantLabel,
+} from '../../../lib/variants';
 import useStyles from './styles';
 
 const stripHtml = (html) => (html ? html.replace(/<[^>]+>/g, '').trim() : '');
@@ -27,9 +32,35 @@ const Product = ({
   const [imgError, setImgError] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
 
+  const { colors: variantColors, sizes: variantSizes } = getProductVariants(product);
+  const hasVariantOptions = variantColors.length > 0 || variantSizes.length > 0;
+
+  const [selectedColor, setSelectedColor] = useState(() =>
+    variantColors.length > 0 ? variantColors[0].name : ''
+  );
+  const [selectedSize, setSelectedSize] = useState(() =>
+    variantSizes.length > 0 ? variantSizes[0] : ''
+  );
+
+  useEffect(() => {
+    const next = getProductVariants(product);
+    setSelectedColor(next.colors.length > 0 ? next.colors[0].name : '');
+    setSelectedSize(next.sizes.length > 0 ? next.sizes[0] : '');
+  }, [product]);
+
   useEffect(() => () => {
     if (timerRef.current) clearTimeout(timerRef.current);
   }, []);
+
+  const currentVariant = hasVariantOptions
+    ? resolveVariant(product, {
+        color: selectedColor,
+        size: selectedSize,
+      })
+    : null;
+  const activeColorName = (currentVariant && currentVariant.color) || '';
+  const activeSize = (currentVariant && currentVariant.size) || '';
+  const currentVariantLabel = buildVariantLabel(currentVariant);
 
   const categoryName =
     product.categories && product.categories.length > 0
@@ -57,7 +88,7 @@ const Product = ({
 
   const handleOpenDetails = () => {
     if (onSelectProduct) {
-      onSelectProduct(product);
+      onSelectProduct(product, currentVariant);
     }
   };
 
@@ -71,7 +102,7 @@ const Product = ({
   const handleAdd = async (event) => {
     event.stopPropagation();
     if (isOutOfStock || !onAddToCart) return;
-    await onAddToCart(product.id, 1);
+    await onAddToCart(product.id, 1, currentVariant);
     setJustAdded(true);
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => setJustAdded(false), 1200);
@@ -157,6 +188,75 @@ const Product = ({
         </CardContent>
       </div>
 
+      {hasVariantOptions && (
+        <div className={classes.cardVariants} aria-label={`Options for ${product.name}`}>
+          {variantColors.length > 0 && (
+            <div className={classes.variantRow}>
+              <div
+                className={classes.swatchesGroup}
+                role="group"
+                aria-label={`Select color for ${product.name}`}
+              >
+                {variantColors.map((color) => {
+                  const isActive = activeColorName === color.name;
+                  return (
+                    <button
+                      key={color.name}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedColor(color.name);
+                      }}
+                      aria-pressed={isActive}
+                      aria-label={`Color ${color.name} for ${product.name}`}
+                      title={color.name}
+                      className={`${classes.swatchBtn} ${
+                        isActive ? classes.swatchBtnActive : ''
+                      }`}
+                    >
+                      <span
+                        className={classes.swatchFill}
+                        style={{ backgroundColor: color.hex }}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              <span className={classes.colorValueText}>{activeColorName}</span>
+            </div>
+          )}
+
+          {variantSizes.length > 0 && (
+            <div
+              className={classes.sizesGroup}
+              role="group"
+              aria-label={`Select size for ${product.name}`}
+            >
+              {variantSizes.map((size) => {
+                const isActive = activeSize === size;
+                return (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedSize(size);
+                    }}
+                    aria-pressed={isActive}
+                    aria-label={`Size ${size} for ${product.name}`}
+                    className={`${classes.sizeBtn} ${
+                      isActive ? classes.sizeBtnActive : ''
+                    }`}
+                  >
+                    {size}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
       <CardActions className={classes.cardActions}>
         <Button
           type="button"
@@ -165,7 +265,11 @@ const Product = ({
           onClick={handleAdd}
           className={`${classes.addButton} ${justAdded ? classes.addedButton : ''}`}
           startIcon={justAdded ? <Check fontSize="small" /> : <AddShoppingCart fontSize="small" />}
-          aria-label={`Add ${product.name} to cart`}
+          aria-label={
+            currentVariantLabel
+              ? `Add ${product.name} (${currentVariantLabel}) to cart`
+              : `Add ${product.name} to cart`
+          }
         >
           {isOutOfStock ? 'Out of stock' : justAdded ? 'Added' : 'Add to Cart'}
         </Button>

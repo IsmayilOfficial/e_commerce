@@ -164,6 +164,18 @@ export default makeStyles((theme) => ({
     fontWeight: 600,
     color: theme.custom.colors.ink,
   },
+  variantSelectedChip: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 6,
+  },
+  variantSelectedDot: {
+    width: 10,
+    height: 10,
+    borderRadius: '50%',
+    border: '1px solid rgba(15, 23, 42, 0.2)',
+    flexShrink: 0,
+  },
   variantSelectedText: {
     color: theme.custom.colors.inkMuted,
   },

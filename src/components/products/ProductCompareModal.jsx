@@ -10,6 +10,11 @@ import {
 
 import { getProductPriceHistory } from '../../lib/priceHistory';
 import { loadReviewsForProduct, getReviewSummary } from '../../lib/reviewStorage';
+import {
+  getProductVariants,
+  resolveVariant,
+  buildVariantLabel,
+} from '../../lib/variants';
 import useStyles from './compareModalStyles';
 
 const stripHtml = (html) => (html ? html.replace(/<[^>]+>/g, '').trim() : '');
@@ -51,6 +56,22 @@ const ProductCompareModal = ({
 }) => {
   const classes = useStyles();
   const [onlyDifferences, setOnlyDifferences] = useState(false);
+  const [selectedVariants, setSelectedVariants] = useState({});
+
+  const getActiveVariant = (product) => {
+    const saved = selectedVariants[product.id];
+    return resolveVariant(product, saved);
+  };
+
+  const handleVariantChange = (product, patch) => {
+    setSelectedVariants((prev) => {
+      const current = resolveVariant(product, prev[product.id]) || {};
+      return {
+        ...prev,
+        [product.id]: resolveVariant(product, { ...current, ...patch }),
+      };
+    });
+  };
 
   const enrichedProducts = useMemo(() => {
     const mapped = products.map((product) => {
@@ -59,6 +80,7 @@ const ProductCompareModal = ({
       const reviewSummary = getReviewSummary(reviews);
       const stock = getStockInfo(product);
       const details = Array.isArray(product.details) ? product.details : [];
+      const variants = getProductVariants(product);
       return {
         product,
         category: getCategoryName(product),
@@ -66,6 +88,7 @@ const ProductCompareModal = ({
         reviewSummary,
         stock,
         details,
+        variants,
         overview: stripHtml(product.description),
       };
     });
@@ -196,6 +219,36 @@ const ProductCompareModal = ({
         ),
       },
       {
+        id: 'options',
+        label: 'Colors & Sizes',
+        values: items.map((entry) =>
+          [
+            entry.variants.colors.map((c) => c.name).join(', '),
+            entry.variants.sizes.join(', '),
+          ]
+            .filter(Boolean)
+            .join(' | ') || '—'
+        ),
+        render: (entry) => {
+          const { colors, sizes } = entry.variants;
+          if (!colors.length && !sizes.length) {
+            return <span className={classes.mutedValue}>Standard</span>;
+          }
+          return (
+            <div className={classes.optionsSummary}>
+              {colors.length > 0 && (
+                <div className={classes.optionsLine}>
+                  <span>{colors.map((c) => c.name).join(', ')}</span>
+                </div>
+              )}
+              {sizes.length > 0 && (
+                <div className={classes.optionsMuted}>{sizes.join(' · ')}</div>
+              )}
+            </div>
+          );
+        },
+      },
+      {
         id: 'overview',
         label: 'Overview',
         values: items.map((entry) => entry.overview),
@@ -319,9 +372,11 @@ const ProductCompareModal = ({
                   Product
                 </th>
                 {items.map((entry) => {
-                  const { product } = entry;
+                  const { product, variants } = entry;
                   const isSaved = wishlistIds.includes(product.id);
                   const mediaSrc = product.media && product.media.source;
+                  const activeVariant = getActiveVariant(product);
+                  const activeVariantLabel = buildVariantLabel(activeVariant);
 
                   return (
                     <th
@@ -347,7 +402,7 @@ const ProductCompareModal = ({
                         onClick={() => {
                           if (onInspectProduct) {
                             onClose();
-                            onInspectProduct(product);
+                            onInspectProduct(product, activeVariant);
                           }
                         }}
                       >
@@ -369,12 +424,77 @@ const ProductCompareModal = ({
                         onClick={() => {
                           if (onInspectProduct) {
                             onClose();
-                            onInspectProduct(product);
+                            onInspectProduct(product, activeVariant);
                           }
                         }}
                       >
                         {product.name}
                       </button>
+
+                      {(variants.colors.length > 0 || variants.sizes.length > 0) && (
+                        <div className={classes.compareVariants}>
+                          {variants.colors.length > 0 && (
+                            <div
+                              className={classes.compareSwatchesRow}
+                              role="group"
+                              aria-label={`Select color for ${product.name}`}
+                            >
+                              {variants.colors.map((color) => {
+                                const isActive =
+                                  activeVariant && activeVariant.color === color.name;
+                                return (
+                                  <button
+                                    key={color.name}
+                                    type="button"
+                                    onClick={() =>
+                                      handleVariantChange(product, { color: color.name })
+                                    }
+                                    aria-pressed={isActive}
+                                    aria-label={`Color ${color.name} for ${product.name}`}
+                                    title={color.name}
+                                    className={`${classes.compareSwatchBtn} ${
+                                      isActive ? classes.compareSwatchBtnActive : ''
+                                    }`}
+                                  >
+                                    <span
+                                      className={classes.compareSwatchFill}
+                                      style={{ backgroundColor: color.hex }}
+                                    />
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {variants.sizes.length > 0 && (
+                            <div
+                              className={classes.compareSizesRow}
+                              role="group"
+                              aria-label={`Select size for ${product.name}`}
+                            >
+                              {variants.sizes.map((size) => {
+                                const isActive =
+                                  activeVariant && activeVariant.size === size;
+                                return (
+                                  <button
+                                    key={size}
+                                    type="button"
+                                    onClick={() =>
+                                      handleVariantChange(product, { size })
+                                    }
+                                    aria-pressed={isActive}
+                                    className={`${classes.compareSizeBtn} ${
+                                      isActive ? classes.compareSizeBtnActive : ''
+                                    }`}
+                                  >
+                                    {size}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
 
                       <div className={classes.headerCtaRow}>
                         <Button
@@ -382,8 +502,15 @@ const ProductCompareModal = ({
                           variant="contained"
                           disabled={entry.stock.outOfStock}
                           className={classes.addCartBtn}
-                          onClick={() => onAddToCart && onAddToCart(product.id, 1)}
+                          onClick={() =>
+                            onAddToCart && onAddToCart(product.id, 1, activeVariant)
+                          }
                           startIcon={<AddShoppingCart style={{ fontSize: 15 }} />}
+                          aria-label={
+                            activeVariantLabel
+                              ? `Add ${product.name} (${activeVariantLabel}) to cart`
+                              : `Add ${product.name} to cart`
+                          }
                         >
                           {entry.stock.outOfStock ? 'Out of stock' : 'Add to Cart'}
                         </Button>

@@ -16,6 +16,11 @@ import {
   getReviewSummary,
 } from '../../lib/reviewStorage';
 import { getProductPriceHistory } from '../../lib/priceHistory';
+import {
+  getProductVariants,
+  resolveVariant,
+  buildVariantLabel,
+} from '../../lib/variants';
 import ProductPriceChart from './ProductPriceChart';
 import RecentlyViewedSection from './RecentlyViewedSection';
 import useStyles from './productDetailStyles';
@@ -59,6 +64,7 @@ const formatReviewDate = (isoString) => {
 
 const ProductDetailModal = ({
   product,
+  initialVariant = null,
   allProducts = [],
   open,
   onClose,
@@ -93,20 +99,13 @@ const ProductDetailModal = ({
   }, []);
 
   useEffect(() => {
-    const colors =
-      (product && product.variants && Array.isArray(product.variants.colors)
-        ? product.variants.colors
-        : []) || [];
-    const sizes =
-      (product && product.variants && Array.isArray(product.variants.sizes)
-        ? product.variants.sizes
-        : []) || [];
+    const resolved = resolveVariant(product, initialVariant);
 
     setQuantity(1);
     setImgError(false);
     setJustAdded(false);
-    setSelectedColor(colors.length > 0 ? colors[0].name : '');
-    setSelectedSize(sizes.length > 0 ? sizes[0] : '');
+    setSelectedColor((resolved && resolved.color) || '');
+    setSelectedSize((resolved && resolved.size) || '');
     setRatingInput(5);
     setHoverRating(0);
     setAuthorInput('');
@@ -117,7 +116,7 @@ const ProductDetailModal = ({
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0;
     }
-  }, [productId, open, product]);
+  }, [productId, open, product, initialVariant]);
 
   const reviewSummary = useMemo(() => getReviewSummary(reviews), [reviews]);
 
@@ -165,25 +164,22 @@ const ProductDetailModal = ({
   const mediaSrc = product.media && product.media.source;
   const priceMeta = getProductPriceHistory(product, 6);
 
-  const variantColors =
-    (product.variants && Array.isArray(product.variants.colors)
-      ? product.variants.colors
-      : []);
-  const variantSizes =
-    (product.variants && Array.isArray(product.variants.sizes)
-      ? product.variants.sizes
-      : []);
+  const { colors: variantColors, sizes: variantSizes } = getProductVariants(product);
+  const currentVariant =
+    variantColors.length > 0 || variantSizes.length > 0
+      ? resolveVariant(product, {
+          color: selectedColor,
+          size: selectedSize,
+        })
+      : null;
+  const activeColorName = (currentVariant && currentVariant.color) || '';
+  const activeColorHex = (currentVariant && currentVariant.colorHex) || '';
+  const activeSize = (currentVariant && currentVariant.size) || '';
+  const currentVariantLabel = buildVariantLabel(currentVariant);
 
   const handleAdd = async () => {
     if (isOutOfStock || !onAddToCart) return;
-    const selectedVariant =
-      variantColors.length > 0 || variantSizes.length > 0
-        ? {
-            color: selectedColor || (variantColors[0] && variantColors[0].name) || null,
-            size: selectedSize || variantSizes[0] || null,
-          }
-        : null;
-    await onAddToCart(product.id, quantity, selectedVariant);
+    await onAddToCart(product.id, quantity, currentVariant);
     setJustAdded(true);
     if (onClose) {
       onClose();
@@ -314,13 +310,22 @@ const ProductDetailModal = ({
                   <div className={classes.variantGroup}>
                     <div className={classes.variantLabelRow}>
                       <span className={classes.variantLabel}>Color</span>
-                      <span className={classes.variantSelectedText}>
-                        {selectedColor || variantColors[0].name}
+                      <span className={classes.variantSelectedChip}>
+                        {activeColorHex && (
+                          <span
+                            className={classes.variantSelectedDot}
+                            style={{ backgroundColor: activeColorHex }}
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className={classes.variantSelectedText}>
+                          {activeColorName}
+                        </span>
                       </span>
                     </div>
                     <div className={classes.swatchesRow} role="group" aria-label="Select color">
                       {variantColors.map((color) => {
-                        const isActive = (selectedColor || variantColors[0].name) === color.name;
+                        const isActive = activeColorName === color.name;
                         return (
                           <button
                             key={color.name}
@@ -349,12 +354,12 @@ const ProductDetailModal = ({
                     <div className={classes.variantLabelRow}>
                       <span className={classes.variantLabel}>Size</span>
                       <span className={classes.variantSelectedText}>
-                        {selectedSize || variantSizes[0]}
+                        {activeSize}
                       </span>
                     </div>
                     <div className={classes.sizesRow} role="group" aria-label="Select size">
                       {variantSizes.map((size) => {
-                        const isActive = (selectedSize || variantSizes[0]) === size;
+                        const isActive = activeSize === size;
                         return (
                           <button
                             key={size}
@@ -405,6 +410,13 @@ const ProductDetailModal = ({
                 onClick={handleAdd}
                 className={`${classes.addToCartButton} ${justAdded ? classes.addedButton : ''}`}
                 startIcon={justAdded ? <Check fontSize="small" /> : <AddShoppingCart fontSize="small" />}
+                aria-label={
+                  isOutOfStock
+                    ? `${product.name} is out of stock`
+                    : currentVariantLabel
+                    ? `Add ${product.name} (${currentVariantLabel}) to cart for ${lineTotalFormatted}`
+                    : `Add ${product.name} to cart for ${lineTotalFormatted}`
+                }
               >
                 {isOutOfStock
                   ? 'Out of stock'

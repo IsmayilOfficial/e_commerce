@@ -77,6 +77,7 @@ const ProductCatalog = ({
   const [inStockOnly, setInStockOnly] = useState(false);
   const [showPriceTrends, setShowPriceTrends] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedInitialVariant, setSelectedInitialVariant] = useState(null);
   const [compareIds, setCompareIds] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [recentlyViewedEntries, setRecentlyViewedEntries] = useState(() => loadRecentlyViewed());
@@ -199,8 +200,9 @@ const ProductCatalog = ({
     [recentlyViewedEntries, products]
   );
 
-  const handleSelectProduct = (product) => {
+  const handleSelectProduct = (product, initialVariant = null) => {
     setSelectedProduct(product);
+    setSelectedInitialVariant(initialVariant || null);
     if (product && product.id) {
       setRecentlyViewedEntries(recordRecentlyViewed(product));
     }
@@ -486,9 +488,13 @@ const ProductCatalog = ({
 
       <ProductDetailModal
         product={selectedProduct}
+        initialVariant={selectedInitialVariant}
         allProducts={products}
         open={Boolean(selectedProduct)}
-        onClose={() => setSelectedProduct(null)}
+        onClose={() => {
+          setSelectedProduct(null);
+          setSelectedInitialVariant(null);
+        }}
         onSelectProduct={handleSelectProduct}
         onAddToCart={onAddToCart}
         isSaved={Boolean(selectedProduct && wishlistIds.includes(selectedProduct.id))}

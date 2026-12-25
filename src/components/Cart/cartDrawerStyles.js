@@ -158,9 +158,19 @@ export default makeStyles((theme) => ({
     flexShrink: 0,
   },
   itemVariant: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 6,
     fontSize: 12.5,
     color: theme.custom.colors.inkSecondary,
     marginTop: 2,
+  },
+  variantDot: {
+    width: 10,
+    height: 10,
+    borderRadius: '50%',
+    border: '1px solid rgba(15, 23, 42, 0.2)',
+    flexShrink: 0,
   },
   itemUnitPrice: {
     fontSize: 12.5,

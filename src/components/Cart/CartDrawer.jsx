@@ -92,7 +92,16 @@ const CartDrawer = ({
                       </div>
                     </div>
                     {item.variant_label && (
-                      <div className={classes.itemVariant}>{item.variant_label}</div>
+                      <div className={classes.itemVariant}>
+                        {item.variant && item.variant.colorHex && (
+                          <span
+                            className={classes.variantDot}
+                            style={{ backgroundColor: item.variant.colorHex }}
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span>{item.variant_label}</span>
+                      </div>
                     )}
                     {item.price && item.price.formatted_with_symbol && (
                       <div className={classes.itemUnitPrice}>
@@ -102,12 +111,23 @@ const CartDrawer = ({
                   </div>
 
                   <div className={classes.itemControls}>
-                    <div className={classes.qtyStepper} aria-label={`Quantity for ${item.name}`}>
+                    <div
+                      className={classes.qtyStepper}
+                      aria-label={
+                        item.variant_label
+                          ? `Quantity for ${item.name} (${item.variant_label})`
+                          : `Quantity for ${item.name}`
+                      }
+                    >
                       <Button
                         type="button"
                         className={classes.qtyBtn}
                         onClick={() => onUpdateCartQty(item.id, item.quantity - 1)}
-                        aria-label={`Decrease quantity of ${item.name}`}
+                        aria-label={
+                          item.variant_label
+                            ? `Decrease quantity of ${item.name} (${item.variant_label})`
+                            : `Decrease quantity of ${item.name}`
+                        }
                       >
                         -
                       </Button>
@@ -116,7 +136,11 @@ const CartDrawer = ({
                         type="button"
                         className={classes.qtyBtn}
                         onClick={() => onUpdateCartQty(item.id, item.quantity + 1)}
-                        aria-label={`Increase quantity of ${item.name}`}
+                        aria-label={
+                          item.variant_label
+                            ? `Increase quantity of ${item.name} (${item.variant_label})`
+                            : `Increase quantity of ${item.name}`
+                        }
                       >
                         +
                       </Button>
@@ -126,6 +150,11 @@ const CartDrawer = ({
                       type="button"
                       className={classes.removeBtn}
                       onClick={() => onRemoveFromCart(item.id)}
+                      aria-label={
+                        item.variant_label
+                          ? `Remove ${item.name} (${item.variant_label})`
+                          : `Remove ${item.name}`
+                      }
                     >
                       Remove
                     </Button>

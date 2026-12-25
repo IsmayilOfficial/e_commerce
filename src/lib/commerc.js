@@ -5,6 +5,12 @@ import canvasBackpackImg from '../assets/images/product_canvas_backpack_17974470
 import classicWatchImg from '../assets/images/product_classic_watch_1797447082814.jpg';
 import merinoOvershirtImg from '../assets/images/product_merino_overshirt_1797447084593.jpg';
 import studioSpeakerImg from '../assets/images/product_studio_speaker_1797447086560.jpg';
+import {
+  resolveVariant,
+  buildVariantLabel,
+  buildVariantLineItemId,
+  getColorHex,
+} from './variants';
 
 const checPublicKey = process.env.REACT_APP_CHEC_PUBLIC_KEY;
 
@@ -150,23 +156,6 @@ const createMockCommerce = () => {
 
   const CART_STORAGE_KEY = 'baku_trade_cart_v1';
 
-  const getDefaultVariant = (product) => {
-    const colors = (product && product.variants && product.variants.colors) || [];
-    const sizes = (product && product.variants && product.variants.sizes) || [];
-    return {
-      color: colors.length > 0 ? colors[0].name : null,
-      size: sizes.length > 0 ? sizes[0] : null,
-    };
-  };
-
-  const buildVariantLabel = (variant) =>
-    [variant && variant.color, variant && variant.size].filter(Boolean).join(' · ');
-
-  const normalizeVariantKey = (value) =>
-    String(value || 'std')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '_');
-
   const loadStoredItems = () => {
     try {
       const raw = window.localStorage.getItem(CART_STORAGE_KEY);
@@ -200,17 +189,29 @@ const createMockCommerce = () => {
     return {
       id: 'cart_mock_1',
       total_items: totalItems,
-      line_items: lineItems.map((item) => ({
-        id: item.id,
-        product_id: item.product_id,
-        name: item.name,
-        quantity: item.quantity,
-        media: item.media,
-        variant: item.variant || null,
-        variant_label: item.variant_label || buildVariantLabel(item.variant),
-        price: formatMoney(item.unitPrice),
-        line_total: formatMoney(item.unitPrice * item.quantity),
-      })),
+      line_items: lineItems.map((item) => {
+        const product = sampleProducts.find((p) => p.id === item.product_id);
+        const variant = item.variant
+          ? {
+              ...item.variant,
+              colorHex:
+                item.variant.colorHex ||
+                getColorHex(product, item.variant.color) ||
+                null,
+            }
+          : null;
+        return {
+          id: item.id,
+          product_id: item.product_id,
+          name: item.name,
+          quantity: item.quantity,
+          media: item.media,
+          variant,
+          variant_label: item.variant_label || buildVariantLabel(variant),
+          price: formatMoney(item.unitPrice),
+          line_total: formatMoney(item.unitPrice * item.quantity),
+        };
+      }),
       subtotal: formatMoney(totalAmount),
     };
   };
@@ -224,19 +225,17 @@ const createMockCommerce = () => {
       add: async (productId, quantity = 1, selectedVariant = null) => {
         const product = sampleProducts.find((p) => p.id === productId);
         if (product) {
-          const defaults = getDefaultVariant(product);
-          const resolvedVariant = {
-            color: (selectedVariant && selectedVariant.color) || defaults.color,
-            size: (selectedVariant && selectedVariant.size) || defaults.size,
-          };
+          const resolvedVariant = resolveVariant(product, selectedVariant);
           const variantLabel = buildVariantLabel(resolvedVariant);
-          const itemId = variantLabel
-            ? `item_${productId}_${normalizeVariantKey(resolvedVariant.color)}_${normalizeVariantKey(resolvedVariant.size)}`
-            : `item_${productId}`;
+          const itemId = buildVariantLineItemId(productId, resolvedVariant);
 
           const existing = lineItems.find((item) => item.id === itemId);
           if (existing) {
             existing.quantity += quantity;
+            if (resolvedVariant) {
+              existing.variant = resolvedVariant;
+              existing.variant_label = variantLabel;
+            }
           } else {
             lineItems.push({
               id: itemId,
@@ -368,7 +367,16 @@ export const commerce = {
       (...args) => mockCommerce.cart.retrieve(...args)
     ),
     add: withFallback(
-      (...args) => liveCommerce.cart.add(...args),
+      (productId, quantity = 1, variantData = null) => {
+        const isChecVariantMap =
+          variantData &&
+          typeof variantData === 'object' &&
+          !('color' in variantData) &&
+          !('size' in variantData);
+        return isChecVariantMap
+          ? liveCommerce.cart.add(productId, quantity, variantData)
+          : liveCommerce.cart.add(productId, quantity);
+      },
       (...args) => mockCommerce.cart.add(...args)
     ),
     update: withFallback(

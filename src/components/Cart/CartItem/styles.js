@@ -71,9 +71,19 @@ export default makeStyles((theme) => ({
     flexShrink: 0,
   },
   metaLine: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 6,
     marginTop: 4,
     fontSize: 13,
     color: theme.custom.colors.inkSecondary,
+  },
+  variantDot: {
+    width: 10,
+    height: 10,
+    borderRadius: '50%',
+    border: '1px solid rgba(15, 23, 42, 0.2)',
+    flexShrink: 0,
   },
   unitPrice: {
     marginTop: 2,
