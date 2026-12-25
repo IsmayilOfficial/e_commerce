@@ -118,6 +118,16 @@ export default makeStyles((theme) => ({
     flexShrink: 0,
     transition: theme.custom.transition,
   },
+  ratingRow: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 5,
+    fontSize: 12,
+    fontWeight: 500,
+    color: theme.custom.colors.inkMuted,
+    fontVariantNumeric: 'tabular-nums',
+    marginBottom: theme.spacing(0.85),
+  },
   description: {
     fontSize: 14,
     lineHeight: 1.55,

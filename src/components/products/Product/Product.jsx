@@ -13,6 +13,7 @@ import {
   resolveVariant,
   buildVariantLabel,
 } from '../../../lib/variants';
+import StarRating from '../../Reviews/StarRating';
 import useStyles from './styles';
 
 const stripHtml = (html) => (html ? html.replace(/<[^>]+>/g, '').trim() : '');
@@ -26,6 +27,7 @@ const Product = ({
   isCompared = false,
   compareDisabled = false,
   onToggleCompare,
+  ratingSummary = null,
 }) => {
   const classes = useStyles();
   const timerRef = useRef(null);
@@ -183,6 +185,15 @@ const Product = ({
               {formattedPrice}
             </Typography>
           </div>
+
+          {ratingSummary && ratingSummary.count > 0 && (
+            <div className={classes.ratingRow}>
+              <StarRating value={ratingSummary.average} size={13.5} />
+              <span>
+                {ratingSummary.average.toFixed(1)} ({ratingSummary.count})
+              </span>
+            </div>
+          )}
 
           <p className={classes.description}>{stripHtml(product.description)}</p>
         </CardContent>

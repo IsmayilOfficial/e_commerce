@@ -1,20 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Dialog, IconButton, Button, Typography, TextField } from '@material-ui/core';
+import { Dialog, IconButton, Button, Typography } from '@material-ui/core';
 import {
   Close,
   AddShoppingCart,
   Check,
   Favorite,
   FavoriteBorder,
-  Star,
-  StarBorder,
 } from '@material-ui/icons';
 
-import {
-  loadReviewsForProduct,
-  addProductReview,
-  getReviewSummary,
-} from '../../lib/reviewStorage';
+import { loadReviewsForProduct, getReviewSummary } from '../../lib/reviewStorage';
 import { getProductPriceHistory } from '../../lib/priceHistory';
 import {
   getProductVariants,
@@ -22,6 +16,8 @@ import {
   buildVariantLabel,
 } from '../../lib/variants';
 import ProductPriceChart from './ProductPriceChart';
+import ProductReviews from '../Reviews/ProductReviews';
+import StarRating from '../Reviews/StarRating';
 import RecentlyViewedSection from './RecentlyViewedSection';
 import useStyles from './productDetailStyles';
 
@@ -49,19 +45,6 @@ const getCategoryName = (product) =>
     ? product.categories[0].name
     : 'Collection';
 
-const formatReviewDate = (isoString) => {
-  if (!isoString) return '';
-  try {
-    return new Intl.DateTimeFormat('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    }).format(new Date(isoString));
-  } catch {
-    return '';
-  }
-};
-
 const ProductDetailModal = ({
   product,
   initialVariant = null,
@@ -74,9 +57,11 @@ const ProductDetailModal = ({
   onToggleWishlist,
   recentlyViewedProducts = [],
   onClearRecentlyViewed,
+  onReviewsChange,
 }) => {
   const classes = useStyles();
   const scrollContainerRef = useRef(null);
+  const reviewsAnchorRef = useRef(null);
   const timerRef = useRef(null);
   const productId = product ? product.id : null;
 
@@ -85,14 +70,7 @@ const ProductDetailModal = ({
   const [justAdded, setJustAdded] = useState(false);
   const [selectedColor, setSelectedColor] = useState('');
   const [selectedSize, setSelectedSize] = useState('');
-
-  const [reviews, setReviews] = useState([]);
-  const [ratingInput, setRatingInput] = useState(5);
-  const [hoverRating, setHoverRating] = useState(0);
-  const [authorInput, setAuthorInput] = useState('');
-  const [commentInput, setCommentInput] = useState('');
-  const [reviewError, setReviewError] = useState('');
-  const [reviewSuccess, setReviewSuccess] = useState('');
+  const [reviewSummary, setReviewSummary] = useState({ average: 0, count: 0 });
 
   useEffect(() => () => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -106,19 +84,15 @@ const ProductDetailModal = ({
     setJustAdded(false);
     setSelectedColor((resolved && resolved.color) || '');
     setSelectedSize((resolved && resolved.size) || '');
-    setRatingInput(5);
-    setHoverRating(0);
-    setAuthorInput('');
-    setCommentInput('');
-    setReviewError('');
-    setReviewSuccess('');
-    setReviews(productId ? loadReviewsForProduct(productId) : []);
+    setReviewSummary(
+      productId
+        ? getReviewSummary(loadReviewsForProduct(productId))
+        : { average: 0, count: 0 }
+    );
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0;
     }
   }, [productId, open, product, initialVariant]);
-
-  const reviewSummary = useMemo(() => getReviewSummary(reviews), [reviews]);
 
   const relatedProducts = useMemo(() => {
     if (!product || !allProducts.length) return [];
@@ -188,33 +162,20 @@ const ProductDetailModal = ({
     }
   };
 
-  const handleReviewSubmit = (event) => {
-    event.preventDefault();
-    setReviewError('');
-    setReviewSuccess('');
-
-    if (!authorInput.trim()) {
-      setReviewError('Please enter your name.');
-      return;
+  const handleReviewsChange = (changedProductId, nextSummary) => {
+    if (changedProductId === product.id && nextSummary) {
+      setReviewSummary(nextSummary);
     }
-    if (!commentInput.trim()) {
-      setReviewError('Please write a review comment.');
-      return;
+    if (onReviewsChange) {
+      onReviewsChange(changedProductId, nextSummary);
     }
-
-    const updated = addProductReview(product.id, {
-      author: authorInput,
-      rating: ratingInput,
-      comment: commentInput,
-    });
-    setReviews(updated);
-    setAuthorInput('');
-    setCommentInput('');
-    setRatingInput(5);
-    setReviewSuccess('Thank you — your review has been saved.');
   };
 
-  const activeStars = hoverRating || ratingInput;
+  const handleScrollToReviews = () => {
+    if (reviewsAnchorRef.current) {
+      reviewsAnchorRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
     <Dialog
@@ -279,6 +240,29 @@ const ProductDetailModal = ({
             <h2 id="product-detail-title" className={classes.title}>
               {product.name}
             </h2>
+
+            <button
+              type="button"
+              className={classes.ratingJumpBtn}
+              onClick={handleScrollToReviews}
+              aria-label={
+                reviewSummary.count > 0
+                  ? `Jump to ${reviewSummary.count} customer reviews, rated ${reviewSummary.average.toFixed(1)} out of 5`
+                  : 'Write the first review'
+              }
+            >
+              {reviewSummary.count > 0 ? (
+                <>
+                  <StarRating value={reviewSummary.average} size={15} />
+                  <span>
+                    {reviewSummary.average.toFixed(1)} ({reviewSummary.count}{' '}
+                    {reviewSummary.count === 1 ? 'review' : 'reviews'})
+                  </span>
+                </>
+              ) : (
+                <span>No reviews yet · Be the first to review</span>
+              )}
+            </button>
 
             <div className={classes.priceRow}>
               <span className={classes.price}>{getFormattedPrice(product)}</span>
@@ -442,148 +426,13 @@ const ProductDetailModal = ({
 
         <ProductPriceChart product={product} />
 
-        <section className={classes.reviewsSection} aria-label="Customer reviews">
-          <div className={classes.reviewsHeader}>
-            <Typography className={classes.reviewsHeading} component="h3">
-              Customer Reviews
-            </Typography>
-            <div className={classes.ratingSummary}>
-              {reviewSummary.count > 0 ? (
-                <>
-                  <span className={classes.summaryStars} aria-hidden="true">
-                    {[1, 2, 3, 4, 5].map((star) =>
-                      star <= Math.round(reviewSummary.average) ? (
-                        <Star key={star} style={{ fontSize: 16 }} />
-                      ) : (
-                        <StarBorder
-                          key={star}
-                          className={classes.unfilledStar}
-                          style={{ fontSize: 16 }}
-                        />
-                      )
-                    )}
-                  </span>
-                  <span>
-                    {reviewSummary.average.toFixed(1)} out of 5 · {reviewSummary.count}{' '}
-                    {reviewSummary.count === 1 ? 'review' : 'reviews'}
-                  </span>
-                </>
-              ) : (
-                <span>No reviews yet</span>
-              )}
-            </div>
-          </div>
-
-          <div className={classes.reviewsLayout}>
-            <form className={classes.reviewForm} onSubmit={handleReviewSubmit}>
-              <h4 className={classes.reviewFormTitle}>Write a review</h4>
-
-              <div className={classes.starSelectorRow}>
-                <div
-                  className={classes.starButtonsGroup}
-                  role="group"
-                  aria-label="Select star rating"
-                  onMouseLeave={() => setHoverRating(0)}
-                >
-                  {[1, 2, 3, 4, 5].map((star) => {
-                    const filled = star <= activeStars;
-                    return (
-                      <button
-                        key={star}
-                        type="button"
-                        className={classes.starPickerBtn}
-                        onMouseEnter={() => setHoverRating(star)}
-                        onClick={() => setRatingInput(star)}
-                        aria-pressed={ratingInput === star}
-                        aria-label={`Rate ${star} out of 5 stars`}
-                      >
-                        {filled ? (
-                          <Star fontSize="small" />
-                        ) : (
-                          <StarBorder fontSize="small" className={classes.unfilledStar} />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-                <span className={classes.starLabelText}>{ratingInput} / 5 stars</span>
-              </div>
-
-              <TextField
-                variant="outlined"
-                size="small"
-                placeholder="Your name"
-                value={authorInput}
-                onChange={(e) => setAuthorInput(e.target.value)}
-                className={classes.reviewInput}
-                inputProps={{ 'aria-label': 'Reviewer name', maxLength: 60 }}
-              />
-
-              <TextField
-                variant="outlined"
-                size="small"
-                multiline
-                minRows={3}
-                placeholder="Share your experience with this product..."
-                value={commentInput}
-                onChange={(e) => setCommentInput(e.target.value)}
-                className={classes.reviewInput}
-                inputProps={{ 'aria-label': 'Review comment', maxLength: 500 }}
-              />
-
-              {reviewError && (
-                <div className={classes.reviewFormError} role="alert">
-                  {reviewError}
-                </div>
-              )}
-
-              {reviewSuccess && (
-                <div className={classes.reviewFormSuccess} role="status">
-                  {reviewSuccess}
-                </div>
-              )}
-
-              <Button type="submit" variant="contained" className={classes.submitReviewBtn}>
-                Submit Review
-              </Button>
-            </form>
-
-            <div className={classes.reviewsList}>
-              {reviews.length === 0 ? (
-                <div className={classes.emptyReviews}>
-                  No reviews yet. Be the first to rate {product.name}.
-                </div>
-              ) : (
-                reviews.map((review) => (
-                  <article key={review.id} className={classes.reviewItem}>
-                    <div className={classes.reviewItemHeader}>
-                      <div className={classes.reviewAuthorGroup}>
-                        <span className={classes.summaryStars} aria-label={`${review.rating} out of 5 stars`}>
-                          {[1, 2, 3, 4, 5].map((star) =>
-                            star <= review.rating ? (
-                              <Star key={star} style={{ fontSize: 15 }} />
-                            ) : (
-                              <StarBorder
-                                key={star}
-                                className={classes.unfilledStar}
-                                style={{ fontSize: 15 }}
-                              />
-                            )
-                          )}
-                        </span>
-                        <span className={classes.reviewAuthor}>{review.author}</span>
-                      </div>
-                      <span className={classes.reviewDate}>
-                        {formatReviewDate(review.createdAt)}
-                      </span>
-                    </div>
-                    <p className={classes.reviewComment}>{review.comment}</p>
-                  </article>
-                ))
-              )}
-            </div>
-          </div>
-        </section>
+        <div ref={reviewsAnchorRef}>
+          <ProductReviews
+            productId={product.id}
+            productName={product.name}
+            onReviewsChange={handleReviewsChange}
+          />
+        </div>
 
         {relatedProducts.length > 0 && (
           <section className={classes.relatedSection} aria-label="Related products">

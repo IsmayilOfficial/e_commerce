@@ -9,4 +9,6 @@ export { default as WishlistDrawer } from './Wishlist/WishlistDrawer';
 export { default as Checkout } from './CheckoutForm/Checkout/Checkout';
 export { default as OrderHistory } from './Orders/OrderHistory';
 export { default as OrderReceipt } from './Orders/OrderReceipt';
+export { default as ProductReviews } from './Reviews/ProductReviews';
+export { default as StarRating } from './Reviews/StarRating';
 export { default as Footer } from './Footer/Footer';

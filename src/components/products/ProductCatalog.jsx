@@ -23,6 +23,7 @@ import {
   recordRecentlyViewed,
   clearRecentlyViewed,
 } from '../../lib/recentlyViewedStorage';
+import { loadReviewSummariesMap } from '../../lib/reviewStorage';
 import useStyles from './styles';
 
 const MAX_COMPARE_ITEMS = 4;
@@ -81,6 +82,15 @@ const ProductCatalog = ({
   const [compareIds, setCompareIds] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [recentlyViewedEntries, setRecentlyViewedEntries] = useState(() => loadRecentlyViewed());
+  const [reviewSummaries, setReviewSummaries] = useState(() => loadReviewSummariesMap());
+
+  const handleReviewsChange = (changedProductId, summary) => {
+    if (!changedProductId) return;
+    setReviewSummaries((prev) => ({
+      ...prev,
+      [changedProductId]: summary,
+    }));
+  };
 
   const categories = useMemo(() => {
     const categoryMap = new Map();
@@ -423,6 +433,7 @@ const ProductCatalog = ({
                     isCompared={compareIds.includes(product.id)}
                     compareDisabled={compareIds.length >= MAX_COMPARE_ITEMS}
                     onToggleCompare={handleToggleCompare}
+                    ratingSummary={reviewSummaries[product.id] || null}
                   />
                 </Grid>
               ))}
@@ -501,6 +512,7 @@ const ProductCatalog = ({
         onToggleWishlist={onToggleWishlist}
         recentlyViewedProducts={recentlyViewedProducts}
         onClearRecentlyViewed={handleClearRecentlyViewed}
+        onReviewsChange={handleReviewsChange}
       />
 
       <ProductCompareModal
